@@ -40,7 +40,7 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
   background:radial-gradient(ellipse at 55% 44%,#58644a 0%,#394c38 52%,#202d23 100%)}
 .hand-fan{position:absolute;inset:40px 0 0;--step:clamp(17px,5.2cqi,36px);--card-w:clamp(52px,15cqi,95px);--card-height:1.895}
 .hand-fan.silver-fan{--card-height:1.759}
-.deck-grip{position:absolute;z-index:14;top:calc(32px + var(--card-w)*var(--card-height) - 25px);left:50%;width:clamp(91px,25cqi,151px);height:auto;transform:translateX(-48%);pointer-events:none}
+.deck-grip{position:absolute;z-index:14;top:calc(32px + var(--card-w)*var(--card-height) - 25px);left:50%;width:clamp(134px,36.8cqi,223px);height:auto;transform:translateX(-65%);pointer-events:none}
 .fan-card{position:absolute;z-index:var(--slot);left:calc(50% + (var(--slot) - 6)*var(--step));top:calc(32px + var(--bend)*6px);
   width:var(--card-w);aspect-ratio:134/254;transform-origin:50% 88%;transform:translateX(-50%) rotate(var(--angle));transition:transform .18s ease;
   pointer-events:none}
@@ -80,7 +80,7 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
   .hand-fan{top:16px;--card-w:clamp(43px,15cqi,65px);--step:clamp(29px,13.2cqi,55px)}
   .fan-card{left:calc(50% + var(--mobile-slot)*var(--step));top:calc(14px + var(--mobile-row)*91px);--angle-mobile:calc(var(--mobile-slot)*4deg);transform:translateX(-50%) rotate(var(--angle-mobile))}
   .fan-card .fan-pick{width:min(var(--step),84%);height:74%}.fan-card.selected{transform:translate(-50%,-15px) rotate(var(--angle-mobile))}
-  .deck-grip{top:calc(105px + var(--card-w)*var(--card-height) - 18px);width:105px}.suit-tab{min-height:38px}.fan-rank{font-size:11px}
+  .deck-grip{top:calc(105px + var(--card-w)*var(--card-height) - 18px);width:155px}.suit-tab{min-height:38px}.fan-rank{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.image-stage img,.held-card,.fan-card{animation:none;transition:none}}
 
@@ -1577,18 +1577,21 @@ function between(holder,start,end,bottom,top,material){
   mesh.quaternion.setFromUnitVectors(v(0,1,0),direction.normalize());
 }
 
-function grip(holder,outfit,side,{paper=false}={}){
+function grip(holder,outfit,side,{paper=false,fingersHidden=false}={}){
   const hand=group(holder),skin=matte(outfit.skin,.67),cuff=textile(outfit.shirt),sleeve=textile(outfit.coat);
   const wrist=v(side*.024,-.078,.019),elbow=v(side*.26,-.68,.29);
   const cuffEdge=wrist.clone().lerp(elbow,.082);
   between(hand,elbow,cuffEdge,.115,.071,sleeve);
   between(hand,cuffEdge,wrist,.073,.054,cuff);
   orb(hand,side*.014,-.031,.009,.056,.072,.032,skin).rotation.z=side*.21;
-  for(let i=0;i<4;i++){
-    const x=(i-1.5)*.025,reach=[.089,.108,.102,.081][i];
-    const knuckle=v(x,.011,-.003),joint=v(x,.054,paper?-.041:-.022),tip=v(x,reach,paper?-.035:-.065);
-    between(hand,knuckle,joint,.014,.012,skin);orb(hand,joint.x,joint.y,joint.z,.013,.014,.013,skin);
-    between(hand,joint,tip,.012,.009,skin);orb(hand,tip.x,tip.y,tip.z,.010,.010,.010,skin);
+  if(!fingersHidden){
+    const reaches=[.089,.108,.102,.081];
+    for(const [i,reach] of reaches.entries()){
+      const x=(i-1.5)*.025;
+      const knuckle=v(x,.011,-.003),joint=v(x,.054,paper?-.041:-.022),tip=v(x,reach,paper?-.035:-.065);
+      between(hand,knuckle,joint,.014,.012,skin);orb(hand,joint.x,joint.y,joint.z,.013,.014,.013,skin);
+      between(hand,joint,tip,.012,.009,skin);orb(hand,tip.x,tip.y,tip.z,.010,.010,.010,skin);
+    }
   }
   const base=v(-side*.038,-.026,.022),joint=v(-side*.068,.013,.038),tip=v(-side*.046,paper?.070:.033,paper?.034:-.014);
   between(hand,base,joint,.022,.017,skin);orb(hand,joint.x,joint.y,joint.z,.017,.018,.017,skin);
@@ -1598,11 +1601,11 @@ function grip(holder,outfit,side,{paper=false}={}){
 
 function mountDeckGrip(container,outfit){
   try{
-    const render=getObjectRenderer(),scene=new T.Scene(),camera=new T.OrthographicCamera(-.34,.25,.12,-.69,.01,10);
+    const render=getObjectRenderer(),scene=new T.Scene(),camera=new T.OrthographicCamera(-.62,.25,.12,-.69,.01,10);
     objectLights(scene);
-    const hand=grip(scene,outfit,-1,{paper:true});hand.rotation.z=-.19;
+    const hand=grip(scene,outfit,-1,{paper:true,fingersHidden:true});hand.rotation.z=-.19;
     camera.position.set(0,0,3);camera.lookAt(0,0,0);
-    render.setSize(236,324,false);render.render(scene,camera);
+    render.setSize(348,324,false);render.render(scene,camera);
     const image=document.createElement('img');image.className='deck-grip';image.alt='';image.draggable=false;image.src=render.domElement.toDataURL();
     container.querySelector('.hand-fan').prepend(image);
     scene.traverse(node=>{if(node.geometry&&node.geometry!==sphereGeo)node.geometry.dispose();});
