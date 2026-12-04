@@ -22,11 +22,15 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
 .room-label:hover{background:#2c3125}.room-label span{letter-spacing:.09em}.room-label small{margin-top:4px}
 #minimap{top:86px;width:137px;background:#151a14d8}.bottom-hud #desktop-help{backdrop-filter:blur(7px)}
 #nearby{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-#scene canvas{cursor:default}#scene canvas.can-pick{cursor:pointer}#scene canvas.is-dragging{cursor:grabbing}
+#scene canvas{cursor:grab}#scene canvas.can-pick{cursor:pointer}#scene canvas.is-dragging{cursor:grabbing}
 #camera-controls{position:absolute;top:162px;right:clamp(16px,4vw,66px);display:flex;gap:3px;padding:3px;background:#171a15ed;border:1px solid var(--line);border-radius:5px}
 #camera-controls button{min-height:35px;padding:5px 9px;border:1px solid transparent;border-radius:3px;background:none;font-size:13px;color:#ebddc4}
 #camera-controls button[aria-pressed=true]{background:#dcbd81;color:#241b10;font-weight:700}
 #camera-controls button:hover{border-color:var(--gold)}.floor-mode #camera-controls{display:none}
+#camera-controls #look-toggle{margin-left:4px;border-left-color:var(--line)}
+#look-reticle{position:absolute;top:50%;left:50%;width:8px;height:8px;transform:translate(-50%,-50%);border:1px solid #ffefcc;border-radius:50%;box-shadow:0 0 5px #090806;pointer-events:none}
+#look-reticle.on-target{width:13px;height:13px;border:2px solid #f9cc79;background:#f5cb7540}
+@media(pointer:coarse){#look-toggle{display:none}}
 .room-essay{font:700 25px var(--serif);margin:0 0 12px}.route-transition{border-left:2px solid var(--gold);padding:4px 0 4px 13px}#panel-body .route-transition{color:var(--gold)}
 .route-item small{font-size:13px;color:var(--muted);line-height:1.55}.route-item span{color:var(--gold)}
 .image-stage{--image-zoom:1;--image-x:0%;--image-y:0%;display:grid;place-items:center;position:relative;height:clamp(235px,45vh,480px);overflow:hidden;border:1px solid var(--line);border-radius:4px;background:#151914;color:var(--muted)}
@@ -219,8 +223,10 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
       <div id="camera-controls" role="group" aria-label="参观视角">
         <button type="button" data-view="third" aria-pressed="true">第三人称</button>
         <button type="button" data-view="first" aria-pressed="false">第一人称</button>
+        <button type="button" id="look-toggle" aria-pressed="false" title="右键单击也可开启，按 Esc 退出" hidden>自由环视</button>
       </div>
-      <div class="bottom-hud"><div id="desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <span>鼠标转头 · <kbd>E</kbd> 互动</span></div><div id="nearby" aria-live="polite"></div><button class="next-room" id="next-room">下一站</button></div>
+      <span id="look-reticle" aria-hidden="true" hidden></span>
+      <div class="bottom-hud"><div id="desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <span id="drag-hint">按住鼠标拖动转头</span><span id="locked-hint" hidden><kbd>Esc</kbd> 退出环视 · <kbd>E</kbd> 互动</span></div><div id="nearby" aria-live="polite"></div><button class="next-room" id="next-room">下一站</button></div>
       <div id="touch-tools" aria-label="移动控制"><div class="dpad"><button data-move="w" aria-label="向前">▲</button><button data-move="a" aria-label="向左">◀</button><button data-move="s" aria-label="向后">▼</button><button data-move="d" aria-label="向右">▶</button></div></div>
     </section>
     <dialog id="panel" aria-labelledby="panel-title"><div class="panel-bar"><div><div id="panel-kicker" class="eyebrow"></div><h2 id="panel-title"></h2></div><button id="close-panel" class="icon" aria-label="关闭">×</button></div><div id="panel-body"></div></dialog>
@@ -1231,43 +1237,6 @@ const visitorSeats={
   21:{room:5,x:-.89,z:-5.35,yaw:Math.PI,exit:[.10,-5.37]}
 };
 
-function mouseOrbit(){
-  const gap=160;
-  let last=null,stroke=null;
-  return {
-    reset(){last=null;stroke=null;},
-    move(x,y,time){
-      const prior=last;last={x,y,time};
-      if(!prior||time-prior.time>gap){stroke=null;return [0,0];}
-      const dx=x-prior.x,dy=y-prior.y,elapsed=Math.max(4,time-prior.time);
-      const direction=Math.sign(dx),speed=Math.abs(dx)/elapsed;
-      if(stroke?.returning){
-        const inReturnDirection=direction===-stroke.direction||!direction;
-        const insideTime=time-stroke.returning<140;
-        if(inReturnDirection&&insideTime){
-          if((x-stroke.origin)*stroke.direction<=7)stroke=null;
-          return [0,0];
-        }
-        stroke=null;
-      }
-      if(!direction)return [0,dy];
-      if(stroke&&direction!==stroke.direction){
-        const distance=Math.abs(prior.x-stroke.origin);
-        const quickReturn=distance>=20&&Math.abs(dx)>=4&&speed>=1.05&&speed>=stroke.speed*1.65&&Math.abs(dx)>Math.abs(dy)*1.5;
-        if(quickReturn){
-          if((x-stroke.origin)*stroke.direction>7)stroke.returning=time;
-          else stroke=null;
-          return [0,0];
-        }
-        stroke=null;
-      }
-      if(!stroke)stroke={origin:prior.x,direction,speed,returning:0};
-      else stroke.speed+=(speed-stroke.speed)*.28;
-      return [dx,dy];
-    }
-  };
-}
-
 function painterlyView(renderer){
   if(typeof renderer.setRenderTarget!=='function')return null;
   const floatColor=renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float');
@@ -1320,7 +1289,7 @@ function painterlyView(renderer){
   };
 }
 
-function createMuseum(container,onState,onPick=()=>{}) {
+function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.30));renderer.setClearColor(0x28231c);
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
@@ -1461,11 +1430,11 @@ function createMuseum(container,onState,onPick=()=>{}) {
 
   let active=false,avatar=null,yaw=0,pitch=.15,room=0,near=null,paused=false,focusTime=performance.now(),zoom=2.55,walk=0;
   let seated=null,tableOpen=false,yawGoal=0,pitchGoal=.15,view='third',cameraDistance=2.55;
-  const mouseLook=mouseOrbit();
+  let aimed=null,lockRequested=false;
   const pos=v(0,0,0),keys=new Set(),visited=new Set([0]);
   const blocked=(x,z,margin)=>colliders.some(c=>Math.abs(c.x-x)<c.w+margin&&Math.abs(c.z-z)<c.d+margin);
   const pickRoom=()=>rooms.findIndex(r=>Math.abs(r.x-pos.x)<4.003&&Math.abs(r.z-pos.z)<3.003);
-  function state(){onState({room,near,visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,view});}
+  function state(){onState({room,near,aimed,lookLocked:isLookLocked(),visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,view});}
   function outfit(index){
     const facing=avatar?.mesh.rotation.y??yaw+Math.PI;
     if(avatar)people.remove(avatar.mesh);
@@ -1474,7 +1443,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
   }
   function jump(index){
     seated=null;
-    mouseLook.reset();
+    aimed=null;releaseLook();
     const [x,z,angle]=spawn[index];pos.set(x,0,z);yaw=yawGoal=angle;pitch=pitchGoal=view==='first'?0:.15;room=index;near=null;visited.add(index);keys.clear();
     if(avatar){avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=yaw+Math.PI;}
     if(avatar)seatedPose(avatar,false);
@@ -1486,7 +1455,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
     if(!seat)return false;
     const {x,z,yaw:angle,exit:[exitX,exitZ]}=seat;
     if(room!==seat.room)jump(seat.room);
-    seated={exitX,exitZ};keys.clear();mouseLook.reset();pos.set(x,0,z);yaw=yawGoal=angle-Math.PI;pitch=pitchGoal=.25;
+    seated={exitX,exitZ};keys.clear();aimed=null;releaseLook();pos.set(x,0,z);yaw=yawGoal=angle-Math.PI;pitch=pitchGoal=.25;
     avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=angle;seatedPose(avatar,true);
     cameraPosition(true);state();return true;
   }
@@ -1524,10 +1493,15 @@ function createMuseum(container,onState,onPick=()=>{}) {
   function resize(){const w=container.clientWidth,h=container.clientHeight;camera.aspect=w/Math.max(h,1);camera.fov=w<h?72:60;camera.updateProjectionMatrix();renderer.setSize(w,h,false);painted?.resize(w,h);}
   window.addEventListener('resize',resize);resize();
   const surface=renderer.domElement,ray=new T.Raycaster(),screen=new T.Vector2(),hit=new T.Vector3();let pointer=null;
+  const supportsLook=typeof surface.requestPointerLock==='function';
+  function isLookLocked(){return document.pointerLockElement===surface;}
   function pick(e){
-    const bounds=surface.getBoundingClientRect();
-    if(!bounds.width||!bounds.height)return null;
-    screen.set((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2);
+    if(e){
+      const bounds=surface.getBoundingClientRect();
+      if(!bounds.width||!bounds.height)return null;
+      screen.set((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2);
+    }else screen.set(0,0);
+    camera.updateMatrixWorld();
     ray.setFromCamera(screen,camera);
     let selected=null,closest=Infinity;
     for(const marker of spots){
@@ -1539,32 +1513,55 @@ function createMuseum(container,onState,onPick=()=>{}) {
     return selected;
   }
   function aim(dx,dy,sensitivity){
-    yawGoal-=dx*sensitivity;
-    pitchGoal=T.MathUtils.clamp(pitchGoal+dy*sensitivity*.73,view==='first'?-.98:-.47,view==='first'?1.13:.76);
+    yaw=yawGoal=yaw-dx*sensitivity;
+    pitch=pitchGoal=T.MathUtils.clamp(pitch+dy*sensitivity*.73,view==='first'?-.98:-.47,view==='first'?1.13:.76);
   }
   function centerView(){
     if(!avatar)return;
     const target=avatar.mesh.rotation.y-Math.PI;
-    mouseLook.reset();yawGoal=yaw+Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));pitchGoal=seated?.25:view==='first'?0:.15;
+    yawGoal=yaw+Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));pitchGoal=seated?.25:view==='first'?0:.15;
   }
   function setView(mode){
     if(!active||(mode!=='first'&&mode!=='third')||mode===view)return;
     view=mode;
-    mouseLook.reset();yaw=yawGoal;
-    pitch=pitchGoal=T.MathUtils.clamp(pitchGoal,mode==='first'?-.98:-.58,mode==='first'?1.13:.75);
-    cameraPosition(true);state();
+    pitch=pitchGoal=T.MathUtils.clamp(pitch,mode==='first'?-.98:-.47,mode==='first'?1.13:.76);
+    yawGoal=yaw;cameraPosition(true);state();
   }
   function endDrag(){pointer=null;surface.classList?.remove('is-dragging');}
+  function releaseLook(){
+    lockRequested=false;
+    if(isLookLocked())document.exitPointerLock();
+  }
+  function lookFailed(){
+    if(!lockRequested)return;
+    lockRequested=false;onLookError();
+  }
+  function toggleLook(){
+    if(isLookLocked()){releaseLook();return;}
+    if(!active||paused||lockRequested)return;
+    if(!supportsLook){onLookError();return;}
+    lockRequested=true;
+    try{surface.requestPointerLock()?.catch(lookFailed);}catch{lookFailed();}
+  }
+  document.addEventListener('pointerlockchange',()=>{
+    if(isLookLocked()&&(!lockRequested||!active||paused)){releaseLook();return;}
+    lockRequested=false;aimed=null;endDrag();keys.clear();
+    surface.classList?.remove('can-pick');
+    if(active)state();
+  });
+  document.addEventListener('pointerlockerror',lookFailed);
+  document.addEventListener('mousemove',e=>{
+    if(active&&!paused&&isLookLocked())aim(e.movementX,e.movementY,.0042);
+  });
   surface.addEventListener('contextmenu',event=>{if(active)event.preventDefault();});
   surface.addEventListener('pointerdown',e=>{
-    if(!active||paused||pointer||(e.button!==0&&e.button!==2))return;
-    mouseLook.reset();
+    if(!active||paused||isLookLocked()||pointer||(e.button!==0&&e.button!==2))return;
     yawGoal=yaw;pitchGoal=pitch;
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,selection:e.button===0?pick(e):null};
+    pointer={id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY,moved:false};
     surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener('pointermove',e=>{
-    if(!active||paused)return;
+    if(!active||paused||isLookLocked())return;
     if(pointer&&pointer.id===e.pointerId){
       const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
       if(pointer.moved||Math.hypot(dx,dy)>5){
@@ -1572,31 +1569,38 @@ function createMuseum(container,onState,onPick=()=>{}) {
         surface.classList?.add('is-dragging');
       }
     }else if(e.pointerType==='mouse'){
-      const [dx,dy]=mouseLook.move(e.clientX,e.clientY,e.timeStamp);
-      if(dx||dy)aim(dx,dy,.0058);
       surface.classList?.toggle('can-pick',Boolean(pick(e)));
     }
   });
   surface.addEventListener('pointerup',e=>{
+    if(!active||paused)return;
+    if(isLookLocked()){
+      if(e.button===2)releaseLook();
+      else if(e.button===0){const target=pick();if(target)onPick(target);}
+      return;
+    }
     if(!pointer||pointer.id!==e.pointerId)return;
-    const selection=!pointer.moved&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<=5&&pointer.selection;
+    const clicked=!pointer.moved&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<=5;
+    const button=pointer.button;
     endDrag();
-    if(selection)onPick(selection);
+    if(!clicked)return;
+    if(button===2)toggleLook();
+    else{const target=pick(e);if(target)onPick(target);}
   });
-  for(const name of ['pointercancel','lostpointercapture'])surface.addEventListener(name,e=>{if(pointer?.id===e.pointerId)endDrag();mouseLook.reset();});
-  surface.addEventListener('pointerleave',()=>mouseLook.reset());
+  for(const name of ['pointercancel','lostpointercapture'])surface.addEventListener(name,e=>{if(pointer?.id===e.pointerId)endDrag();});
+  surface.addEventListener('pointerleave',()=>surface.classList?.remove('can-pick'));
   surface.addEventListener('wheel',e=>{
     if(!active||paused||e.ctrlKey||view!=='third')return;
     e.preventDefault();
     const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?240:1);
     zoom=T.MathUtils.clamp(zoom+delta*.0045,1.35,3.5);
   },{passive:false});
-  window.addEventListener('blur',()=>{keys.clear();endDrag();mouseLook.reset();});
+  window.addEventListener('blur',()=>{keys.clear();endDrag();releaseLook();});
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tick(now){
     const dt=Math.min((now-focusTime)/1000,.034);focusTime=now;
     if(active){
-      const previous=room,old=near;
+      const previous=room,old=near,previousAim=aimed;
       if(!paused){
         if(keys.has('q'))yawGoal+=dt*1.45;if(keys.has('e-rotate'))yawGoal-=dt*1.45;
         const damping=reduceMotion?1:1-Math.exp(-dt*24);
@@ -1625,9 +1629,10 @@ function createMuseum(container,onState,onPick=()=>{}) {
           const score=Math.hypot(spot.x-pos.x,spot.z-pos.z)+Math.max(0,.29-forwardDot*.29);
           if(score<best){best=score;near=spot;}
         }
-        if(room!==previous||old!==near)state();
       }
       cameraPosition(false,dt);
+      aimed=!paused&&isLookLocked()?pick():null;
+      if(room!==previous||old!==near||previousAim!==aimed)state();
     }
     for(const marker of spots){marker.node.visible=active&&marker===near&&!seated;marker.ping.scale.setScalar(!reduceMotion?1.09+Math.sin(now*.005)*.09:1);}
     characters.forEach((person,index)=>{
@@ -1663,8 +1668,8 @@ function createMuseum(container,onState,onPick=()=>{}) {
   return {
     enter(i){if(!active){active=true;outfit(i);jump(0);}else outfit(i);},jump,outfit,sit,stand,
     toggleTable(){if(!active)return null;if(room!==1)jump(1);tableOpen=!tableOpen;pos.set(5.75,0,1.06);yaw=yawGoal=Math.PI;pitch=pitchGoal=.38;seated=null;avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=0;seatedPose(avatar,false);cameraPosition(true);state();return tableOpen;},
-    setView,centerView,
-    pause(flag){paused=flag;keys.clear();endDrag();mouseLook.reset();if(flag){yawGoal=yaw;pitchGoal=pitch;}},key(name,down){if(down&&!paused)keys.add(name);else keys.delete(name);}
+    setView,centerView,toggleLook,releaseLook,supportsLook,
+    pause(flag){paused=flag;keys.clear();endDrag();if(flag){releaseLook();yawGoal=yaw;pitchGoal=pitch;}},key(name,down){if(down&&!paused)keys.add(name);else keys.delete(name);}
   };
 }
 
@@ -1875,6 +1880,10 @@ function update(state){
   tour=state;const r=rooms[tour.room],note=routeNotes[tour.room];
   $('#room-stage').textContent=r.stage;$('#room-name').textContent=r.name;$('#room-note').textContent=note.title;
   document.querySelectorAll('[data-view]').forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.view===state.view)));
+  const looking=Boolean(state.lookLocked),reticle=$('#look-reticle');
+  $('#look-toggle').setAttribute('aria-pressed',String(looking));
+  $('#drag-hint').hidden=looking;$('#locked-hint').hidden=!looking;
+  reticle.hidden=!looking;reticle.classList.toggle('on-target',Boolean(state.aimed));
   $('#minimap').innerHTML=mapMarkup(true);
   const next=$('#next-room');next.textContent=tour.room<5?'下一站':'参观总结';next.setAttribute('aria-label',tour.room<5?`前往${rooms[tour.room+1].name}`:'打开参观总结');
   const nearby=$('#nearby');nearby.replaceChildren();
@@ -1883,8 +1892,9 @@ function update(state){
     if(tour.room===5)nearby.append(button('开始 Cassino',cassino,'interact'));
   }else{
     seatDialogue.hidden=true;
-    if(tour.near){
-      const spot=tour.near,isDeck=spot.type==='art'&&(spot.id===6||spot.id===9);
+    const spot=tour.aimed??tour.near;
+    if(spot){
+      const isDeck=spot.type==='art'&&(spot.id===6||spot.id===9);
       const interact=button(isDeck?'拿起纸牌':spot.label,()=>activate(spot),'interact'),key=document.createElement('kbd');
       key.textContent='E';key.setAttribute('aria-hidden','true');interact.prepend(key);nearby.append(interact);
     }else if(!world){nearby.append(button('查看本厅展项',()=>roomPanel(tour.room),'interact'));}
@@ -1894,7 +1904,8 @@ async function setupWorld(){
   try{
     const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=World;
     previewObject=mountObjectPreview;previewGrip=mountDeckGrip;
-    world=createMuseum($('#scene'),update,activate);previewOutfits=outfitPreviews;
+    world=createMuseum($('#scene'),update,activate,()=>announce('可按住鼠标左键或右键拖动转头'));
+    $('#look-toggle').hidden=!world.supportsLook;previewOutfits=outfitPreviews;
     if(entered){world.enter(role);world.jump(tour.room);world.pause(dialog.open);}
     const figures=[...body.querySelectorAll('.role canvas')];if(figures.length)previewOutfits(figures);
   }catch(error){
@@ -1925,7 +1936,7 @@ function enter(index){
   entered=true;museum.classList.add('entered');$('#hud').hidden=false;
   coverScroll?.pause();
   world?.enter(role);go(index);
-  if(!world)roomPanel(index);else announce(matchMedia('(pointer:coarse)').matches?'滑动转头，点展品互动':'移动鼠标转头，快拨回位可继续往同一方向看');
+  if(!world)roomPanel(index);else announce(matchMedia('(pointer:coarse)').matches?'滑动转头，点展品互动':'拖动转头，或单击右键开启自由环视');
 }
 function go(index){
   if(!entered){pendingDestination=index;wardrobe();return;}
@@ -2126,7 +2137,7 @@ function summary(){
 }
 function help(){
   show('操作说明','怎样在展厅里逛？','help');
-  body.innerHTML='<ul class="controls-list"><li>电脑用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动，手机用屏幕方向键。</li><li>在展厅画面内移动鼠标就能转头。快速反拨可以收回鼠标，再接着往原方向看。手机滑动转头。</li><li>用右上角按钮或 <kbd>V</kbd> 切换第一、第三人称。滚轮调整第三人称镜头远近。</li><li>点展品或走近按 <kbd>E</kbd> 互动。坐下后点「起身」或按空格。</li></ul><p>藏品详情使用馆藏图像。展厅陈设是依据展览大纲搭建的数字场景，人物和对话为参观体验编写。</p><div class="panel-actions"></div>';
+  body.innerHTML='<ul class="controls-list"><li>电脑用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动，按住鼠标左键或右键拖动转头。手机用屏幕方向键，滑动转头。</li><li>单击右键或选择「自由环视」，移动鼠标就能连续转头。对准展品后左键点击或按 <kbd>E</kbd> 互动。按 <kbd>Esc</kbd> 或再单击右键恢复鼠标指针。</li><li>用右上角按钮或 <kbd>V</kbd> 切换第一、第三人称。滚轮调整第三人称镜头远近。</li><li>平时直接点击展品或走近按 <kbd>E</kbd> 互动。坐下后点「起身」或按空格。</li></ul><p>藏品详情使用馆藏图像。展厅陈设是依据展览大纲搭建的数字场景，人物和对话为参观体验编写。</p><div class="panel-actions"></div>';
   body.querySelector('.panel-actions').append(button('打开参观路线',guide));
 }
 function activate(spot){
@@ -2177,12 +2188,14 @@ document.querySelectorAll('[data-cover-art]').forEach(control=>control.addEventL
 $('#next-room').addEventListener('click',()=>tour.room<5?go(tour.room+1):summary());
 $('#room-label').addEventListener('click',()=>roomPanel(tour.room));
 document.querySelectorAll('[data-view]').forEach(control=>control.addEventListener('click',()=>world?.setView(control.dataset.view)));
+$('#look-toggle').addEventListener('click',()=>world?.toggleLook());
 const mapKey={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',r:'e-rotate'};
 const movements=['w','a','s','d','shift','q','e-rotate'];
 window.addEventListener('keydown',event=>{
   if(!entered||dialog.open||event.ctrlKey||event.metaKey||event.altKey)return;
   const pressed=event.key.toLowerCase(),key=mapKey[pressed]??pressed;
-  if(key==='e'&&!event.repeat){event.preventDefault();activate(tour.near);}
+  if(key==='e'&&!event.repeat){event.preventDefault();activate(tour.aimed??tour.near);}
+  if(key==='escape'&&tour.lookLocked){event.preventDefault();world?.releaseLook();}
   if(key==='v'&&!event.repeat){event.preventDefault();world?.setView(tour.view==='first'?'third':'first');}
   if(key==='c'&&!event.repeat){event.preventDefault();world?.centerView();}
   if(key===' '&&tour.seated&&!event.repeat){event.preventDefault();world?.stand();}
