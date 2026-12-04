@@ -22,7 +22,7 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
 .room-label:hover{background:#2c3125}.room-label span{letter-spacing:.09em}.room-label small{margin-top:4px}
 #minimap{top:86px;width:137px;background:#151a14d8}.bottom-hud #desktop-help{backdrop-filter:blur(7px)}
 #nearby{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-#scene canvas{cursor:grab}#scene canvas.is-dragging{cursor:grabbing}
+#scene canvas{cursor:default}#scene canvas.can-pick{cursor:pointer}#scene canvas.is-dragging{cursor:grabbing}
 #camera-controls{position:absolute;top:162px;right:clamp(16px,4vw,66px);display:flex;gap:3px;padding:3px;background:#171a15ed;border:1px solid var(--line);border-radius:5px}
 #camera-controls button{min-height:35px;padding:5px 9px;border:1px solid transparent;border-radius:3px;background:none;font-size:13px;color:#ebddc4}
 #camera-controls button[aria-pressed=true]{background:#dcbd81;color:#241b10;font-weight:700}
@@ -38,8 +38,9 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
 .deck-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.37fr);gap:14px}
 .deck-mat{position:relative;min-height:310px;border:1px solid #ad8b5d8c;border-radius:6px;overflow:hidden;container-type:inline-size;
   background:radial-gradient(ellipse at 55% 44%,#58644a 0%,#394c38 52%,#202d23 100%)}
-.deck-mat>img{position:absolute;z-index:14;bottom:0;left:50%;width:min(76%,335px);height:auto;transform:translateX(-50%);pointer-events:none}
-.hand-fan{position:absolute;inset:40px 0 0;--step:clamp(17px,5.2cqi,36px);--card-w:clamp(52px,15cqi,95px)}
+.hand-fan{position:absolute;inset:40px 0 0;--step:clamp(17px,5.2cqi,36px);--card-w:clamp(52px,15cqi,95px);--card-height:1.895}
+.hand-fan.silver-fan{--card-height:1.759}
+.deck-grip{position:absolute;z-index:14;top:calc(32px + var(--card-w)*var(--card-height) - 25px);left:50%;width:clamp(91px,25cqi,151px);height:auto;transform:translateX(-48%);pointer-events:none}
 .fan-card{position:absolute;z-index:var(--slot);left:calc(50% + (var(--slot) - 6)*var(--step));top:calc(32px + var(--bend)*6px);
   width:var(--card-w);aspect-ratio:134/254;transform-origin:50% 88%;transform:translateX(-50%) rotate(var(--angle));transition:transform .18s ease;
   pointer-events:none}
@@ -79,7 +80,7 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
   .hand-fan{top:16px;--card-w:clamp(43px,15cqi,65px);--step:clamp(29px,13.2cqi,55px)}
   .fan-card{left:calc(50% + var(--mobile-slot)*var(--step));top:calc(14px + var(--mobile-row)*91px);--angle-mobile:calc(var(--mobile-slot)*4deg);transform:translateX(-50%) rotate(var(--angle-mobile))}
   .fan-card .fan-pick{width:min(var(--step),84%);height:74%}.fan-card.selected{transform:translate(-50%,-15px) rotate(var(--angle-mobile))}
-  .deck-mat>img{width:min(64%,235px)}.suit-tab{min-height:38px}.fan-rank{font-size:11px}
+  .deck-grip{top:calc(105px + var(--card-w)*var(--card-height) - 18px);width:105px}.suit-tab{min-height:38px}.fan-rank{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.image-stage img,.held-card,.fan-card{animation:none;transition:none}}
 
@@ -199,7 +200,7 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
         <button type="button" data-view="third" aria-pressed="true">第三人称</button>
         <button type="button" data-view="first" aria-pressed="false">第一人称</button>
       </div>
-      <div class="bottom-hud"><div id="desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <span>拖动转头 · 点击互动</span></div><div id="nearby" aria-live="polite"></div><button class="next-room" id="next-room">下一站</button></div>
+      <div class="bottom-hud"><div id="desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <span>鼠标转头 · <kbd>E</kbd> 互动</span></div><div id="nearby" aria-live="polite"></div><button class="next-room" id="next-room">下一站</button></div>
       <div id="touch-tools" aria-label="移动控制"><div class="dpad"><button data-move="w" aria-label="向前">▲</button><button data-move="a" aria-label="向左">◀</button><button data-move="s" aria-label="向后">▼</button><button data-move="d" aria-label="向右">▶</button></div></div>
     </section>
     <dialog id="panel" aria-labelledby="panel-title"><div class="panel-bar"><div><div id="panel-kicker" class="eyebrow"></div><h2 id="panel-title"></h2></div><button id="close-panel" class="icon" aria-label="关闭">×</button></div><div id="panel-body"></div></dialog>
@@ -1094,7 +1095,8 @@ function buildAvatar(holder,outfit) {
   for(const sx of [-1,1]){
     const leg=group(p,sx*.089,.77,0);legs.push(leg);
     const shin=group(leg,0,-.35,0);shins.push(shin);
-    orb(leg,0,-.17,0,.069,.19,.075,coat);orb(shin,0,-.15,0,.057,.195,.06,shirt);
+    if(!outfit.skirt)orb(leg,0,-.17,0,.069,.19,.075,coat);
+    orb(shin,0,-.15,0,.057,.195,.06,shirt).visible=!outfit.skirt;
     orb(shin,0,-.355,.049,.068,.054,.12,boot);box(shin,0,-.341,.112,.053,.012,.034,ornament);
     const arm=group(p,sx*.207,1.31,0);arms.push(arm);arm.rotation.z=sx*.13;
     orb(arm,0,-.136,0,.067,.194,.067,coat);orb(arm,0,-.317,0,.052,.125,.057,coat);orb(arm,0,-.397,0,.052,.033,.057,shirt);orb(arm,0,-.449,.008,.045,.075,.042,skin);
@@ -1144,10 +1146,10 @@ function buildAvatar(holder,outfit) {
 
 function seatedPose(avatar,seated) {
   avatar.legs.forEach(leg=>{leg.rotation.x=seated?-1.42:0;});
-  avatar.shins.forEach(shin=>{shin.rotation.x=seated?1.42:0;});
+  avatar.shins.forEach(shin=>{shin.rotation.x=seated?1.42:0;shin.scale.y=seated?1.18:1;});
   avatar.arms.forEach((arm,i)=>{
-    arm.rotation.x=seated?-.30:0;
-    arm.rotation.z=(i===0?-1:1)*(seated?-.04:.13);
+    arm.rotation.x=seated?-.49:0;
+    arm.rotation.z=(i===0?-1:1)*(seated?.015:.13);
   });
   if(avatar.standingSkirt){
     avatar.standingSkirt.visible=!seated;
@@ -1172,6 +1174,43 @@ const visitorSeats={
   5:{room:1,x:10.72,z:1.9,yaw:Math.PI,exit:[10.72,1.03],royal:true},
   21:{room:5,x:-.89,z:-5.35,yaw:Math.PI,exit:[.10,-5.37]}
 };
+
+function mouseOrbit(){
+  const gap=160;
+  let last=null,stroke=null;
+  return {
+    reset(){last=null;stroke=null;},
+    move(x,y,time){
+      const prior=last;last={x,y,time};
+      if(!prior||time-prior.time>gap){stroke=null;return [0,0];}
+      const dx=x-prior.x,dy=y-prior.y,elapsed=Math.max(4,time-prior.time);
+      const direction=Math.sign(dx),speed=Math.abs(dx)/elapsed;
+      if(stroke?.returning){
+        const inReturnDirection=direction===-stroke.direction||!direction;
+        const insideTime=time-stroke.returning<140;
+        if(inReturnDirection&&insideTime){
+          if((x-stroke.origin)*stroke.direction<=7)stroke=null;
+          return [0,0];
+        }
+        stroke=null;
+      }
+      if(!direction)return [0,dy];
+      if(stroke&&direction!==stroke.direction){
+        const distance=Math.abs(prior.x-stroke.origin);
+        const quickReturn=distance>=20&&Math.abs(dx)>=4&&speed>=1.05&&speed>=stroke.speed*1.65&&Math.abs(dx)>Math.abs(dy)*1.5;
+        if(quickReturn){
+          if((x-stroke.origin)*stroke.direction>7)stroke.returning=time;
+          else stroke=null;
+          return [0,0];
+        }
+        stroke=null;
+      }
+      if(!stroke)stroke={origin:prior.x,direction,speed,returning:0};
+      else stroke.speed+=(speed-stroke.speed)*.28;
+      return [dx,dy];
+    }
+  };
+}
 
 function createMuseum(container,onState,onPick=()=>{}) {
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -1312,7 +1351,8 @@ function createMuseum(container,onState,onPick=()=>{}) {
   });
 
   let active=false,avatar=null,yaw=0,pitch=.15,room=0,near=null,paused=false,focusTime=performance.now(),zoom=2.55,walk=0;
-  let seated=null,tableOpen=false,yawGoal=0,pitchGoal=.15,view='third';
+  let seated=null,tableOpen=false,yawGoal=0,pitchGoal=.15,view='third',cameraDistance=2.55;
+  const mouseLook=mouseOrbit();
   const pos=v(0,0,0),keys=new Set(),visited=new Set([0]);
   const blocked=(x,z,margin)=>colliders.some(c=>Math.abs(c.x-x)<c.w+margin&&Math.abs(c.z-z)<c.d+margin);
   const pickRoom=()=>rooms.findIndex(r=>Math.abs(r.x-pos.x)<4.003&&Math.abs(r.z-pos.z)<3.003);
@@ -1325,6 +1365,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
   }
   function jump(index){
     seated=null;
+    mouseLook.reset();
     const [x,z,angle]=spawn[index];pos.set(x,0,z);yaw=yawGoal=angle;pitch=pitchGoal=view==='first'?0:.15;room=index;near=null;visited.add(index);keys.clear();
     if(avatar){avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=yaw+Math.PI;}
     if(avatar)seatedPose(avatar,false);
@@ -1336,7 +1377,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
     if(!seat)return false;
     const {x,z,yaw:angle,exit:[exitX,exitZ]}=seat;
     if(room!==seat.room)jump(seat.room);
-    seated={exitX,exitZ};keys.clear();pos.set(x,0,z);yaw=yawGoal=angle-Math.PI;pitch=pitchGoal=.25;
+    seated={exitX,exitZ};keys.clear();mouseLook.reset();pos.set(x,0,z);yaw=yawGoal=angle-Math.PI;pitch=pitchGoal=.25;
     avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=angle;seatedPose(avatar,true);
     cameraPosition(true);state();return true;
   }
@@ -1345,7 +1386,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
     pos.set(seated.exitX,0,seated.exitZ);seated=null;
     avatar.mesh.position.copy(pos);seatedPose(avatar,false);state();
   }
-  function cameraPosition(immediate=false){
+  function cameraPosition(immediate=false,dt=0){
     const dx=Math.sin(yaw),dz=Math.cos(yaw);
     if(view==='first'){
       avatar.mesh.visible=false;
@@ -1355,21 +1396,21 @@ function createMuseum(container,onState,onPick=()=>{}) {
       camera.lookAt(lookAt);
       return;
     }
-    let distance=seated?Math.min(zoom,2):zoom;
-    const eyeHeight=seated?1.28:1.52;
-    const pivot=seated?1.04:1.21;
-    const rise=.24+Math.sin(pitch);
-    for(let step=.25;step<=distance;step+=.13){
-      const x=pos.x+dx*step,z=pos.z+dz*step;
+    let clearance=seated?Math.min(zoom,2):zoom;
+    const pivot=seated?1.15:1.43;
+    const elevation=pitch+.08,horizontal=Math.cos(elevation);
+    for(let step=.16;step<=clearance;step+=.08){
+      const x=pos.x+dx*step*horizontal,z=pos.z+dz*step*horizontal;
       if(colliders.some(c=>c.wall&&Math.abs(c.x-x)<c.w+.14&&Math.abs(c.z-z)<c.d+.14)){
-        distance=Math.max(.16,step-.13);break;
+        clearance=Math.max(.10,step-.08);break;
       }
     }
-    viewFrom.set(pos.x+dx*distance,T.MathUtils.clamp(eyeHeight+rise*distance,eyeHeight-.27,2.92),pos.z+dz*distance);
-    if(immediate||distance<(seated?Math.min(zoom,2):zoom)||camera.position.distanceTo(viewFrom)>.95)camera.position.copy(viewFrom);
-    else camera.position.lerp(viewFrom,.26);
-    avatar.mesh.visible=distance>.62;
-    lookAt.set(pos.x-dx*.82,pivot-Math.sin(pitch)*.62,pos.z-dz*.82);camera.lookAt(lookAt);
+    cameraDistance=immediate||clearance<cameraDistance?clearance:T.MathUtils.lerp(cameraDistance,clearance,1-Math.exp(-dt*14));
+    const distance=cameraDistance*horizontal;
+    viewFrom.set(pos.x+dx*distance,T.MathUtils.clamp(pivot+Math.sin(elevation)*cameraDistance,.59,2.88),pos.z+dz*distance);
+    camera.position.copy(viewFrom);
+    avatar.mesh.visible=distance>.56;
+    lookAt.set(pos.x-dx*.46,pivot-Math.sin(pitch)*.46,pos.z-dz*.46);camera.lookAt(lookAt);
   }
   function resize(){const w=container.clientWidth,h=container.clientHeight;camera.aspect=w/Math.max(h,1);camera.fov=w<h?72:60;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
   window.addEventListener('resize',resize);resize();
@@ -1388,26 +1429,28 @@ function createMuseum(container,onState,onPick=()=>{}) {
     }
     return selected;
   }
-  function aim(dx,dy){
-    yawGoal-=dx*.005;
-    pitchGoal=T.MathUtils.clamp(pitchGoal-dy*.004,view==='first'?-.98:-.58,view==='first'?1.13:.75);
+  function aim(dx,dy,sensitivity){
+    yawGoal-=dx*sensitivity;
+    pitchGoal=T.MathUtils.clamp(pitchGoal+dy*sensitivity*.73,view==='first'?-.98:-.47,view==='first'?1.13:.76);
   }
   function centerView(){
     if(!avatar)return;
     const target=avatar.mesh.rotation.y-Math.PI;
-    yawGoal=yaw+Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));pitchGoal=seated?.25:view==='first'?0:.15;
+    mouseLook.reset();yawGoal=yaw+Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));pitchGoal=seated?.25:view==='first'?0:.15;
   }
   function setView(mode){
     if(!active||(mode!=='first'&&mode!=='third')||mode===view)return;
     view=mode;
+    mouseLook.reset();yaw=yawGoal;
     pitch=pitchGoal=T.MathUtils.clamp(pitchGoal,mode==='first'?-.98:-.58,mode==='first'?1.13:.75);
-    if(mode==='third')zoom=2.55;
     cameraPosition(true);state();
   }
   function endDrag(){pointer=null;surface.classList?.remove('is-dragging');}
   surface.addEventListener('contextmenu',event=>{if(active)event.preventDefault();});
   surface.addEventListener('pointerdown',e=>{
     if(!active||paused||pointer||(e.button!==0&&e.button!==2))return;
+    mouseLook.reset();
+    yawGoal=yaw;pitchGoal=pitch;
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,selection:e.button===0?pick(e):null};
     surface.setPointerCapture(e.pointerId);
   });
@@ -1416,10 +1459,12 @@ function createMuseum(container,onState,onPick=()=>{}) {
     if(pointer&&pointer.id===e.pointerId){
       const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
       if(pointer.moved||Math.hypot(dx,dy)>5){
-        aim(dx,dy);pointer.moved=true;pointer.x=e.clientX;pointer.y=e.clientY;
+        aim(dx,dy,.006);pointer.moved=true;pointer.x=e.clientX;pointer.y=e.clientY;
         surface.classList?.add('is-dragging');
       }
     }else if(e.pointerType==='mouse'){
+      const [dx,dy]=mouseLook.move(e.clientX,e.clientY,e.timeStamp);
+      if(dx||dy)aim(dx,dy,.009);
       surface.classList?.toggle('can-pick',Boolean(pick(e)));
     }
   });
@@ -1429,17 +1474,15 @@ function createMuseum(container,onState,onPick=()=>{}) {
     endDrag();
     if(selection)onPick(selection);
   });
-  for(const name of ['pointercancel','lostpointercapture'])surface.addEventListener(name,e=>{if(pointer?.id===e.pointerId)endDrag();});
+  for(const name of ['pointercancel','lostpointercapture'])surface.addEventListener(name,e=>{if(pointer?.id===e.pointerId)endDrag();mouseLook.reset();});
+  surface.addEventListener('pointerleave',()=>mouseLook.reset());
   surface.addEventListener('wheel',e=>{
-    if(!active||paused||e.ctrlKey)return;
+    if(!active||paused||e.ctrlKey||view!=='third')return;
     e.preventDefault();
     const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?240:1);
-    if(view==='first'){if(delta>0)setView('third');return;}
-    const distance=zoom+delta*.0045;
-    if(distance<1.10)setView('first');
-    else zoom=T.MathUtils.clamp(distance,1.10,3.5);
+    zoom=T.MathUtils.clamp(zoom+delta*.0045,1.35,3.5);
   },{passive:false});
-  window.addEventListener('blur',()=>{keys.clear();endDrag();});
+  window.addEventListener('blur',()=>{keys.clear();endDrag();mouseLook.reset();});
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tick(now){
     const dt=Math.min((now-focusTime)/1000,.034);focusTime=now;
@@ -1447,7 +1490,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
       const previous=room,old=near;
       if(!paused){
         if(keys.has('q'))yawGoal+=dt*1.45;if(keys.has('e-rotate'))yawGoal-=dt*1.45;
-        const damping=reduceMotion?1:1-Math.exp(-dt*16);
+        const damping=reduceMotion?1:1-Math.exp(-dt*31);
         yaw=T.MathUtils.lerp(yaw,yawGoal,damping);pitch=T.MathUtils.lerp(pitch,pitchGoal,damping);
         const forward=Number(keys.has('w'))-Number(keys.has('s')),side=Number(keys.has('d'))-Number(keys.has('a'));
         if(seated&&(forward||side))stand();
@@ -1475,7 +1518,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
         }
         if(room!==previous||old!==near)state();
       }
-      cameraPosition();
+      cameraPosition(false,dt);
     }
     for(const marker of spots){marker.node.visible=active&&marker===near&&!seated;marker.ping.scale.setScalar(!reduceMotion?1.09+Math.sin(now*.005)*.09:1);}
     characters.forEach((person,index)=>{
@@ -1509,7 +1552,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
     enter(i){if(!active){active=true;outfit(i);jump(0);}else outfit(i);},jump,outfit,sit,stand,
     toggleTable(){if(!active)return null;if(room!==1)jump(1);tableOpen=!tableOpen;pos.set(5.75,0,1.06);yaw=yawGoal=Math.PI;pitch=pitchGoal=.38;seated=null;avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=0;seatedPose(avatar,false);cameraPosition(true);state();return tableOpen;},
     setView,centerView,
-    pause(flag){paused=flag;keys.clear();endDrag();},key(name,down){if(down&&!paused)keys.add(name);else keys.delete(name);}
+    pause(flag){paused=flag;keys.clear();endDrag();mouseLook.reset();if(flag){yawGoal=yaw;pitchGoal=pitch;}},key(name,down){if(down&&!paused)keys.add(name);else keys.delete(name);}
   };
 }
 
@@ -1528,30 +1571,41 @@ function objectLights(scene){
   scene.add(new T.HemisphereLight(0xfff2e1,0xac8b73,2.05));
   const light=new T.DirectionalLight(0xffe8cb,2.05);light.position.set(-4,5,6);scene.add(light);
 }
-function grip(holder,outfit,side){
-  const wrist=group(holder,side*.49,-.69,.32);
-  wrist.rotation.z=side*.47;wrist.rotation.x=-.47;
-  const hand=matte(outfit.skin,.75),cuff=textile(outfit.shirt),sleeve=textile(outfit.coat);
-  orb(wrist,0,-.275,-.008,.087,.26,.094,sleeve);
-  orb(wrist,0,-.084,0,.082,.046,.087,cuff);
-  orb(wrist,0,.015,0,.059,.103,.039,hand);
+function between(holder,start,end,bottom,top,material){
+  const direction=end.clone().sub(start),center=start.clone().lerp(end,.5);
+  const mesh=cone(holder,center.x,center.y,center.z,top,bottom,direction.length(),material,16);
+  mesh.quaternion.setFromUnitVectors(v(0,1,0),direction.normalize());
+}
+
+function grip(holder,outfit,side,{paper=false}={}){
+  const hand=group(holder),skin=matte(outfit.skin,.67),cuff=textile(outfit.shirt),sleeve=textile(outfit.coat);
+  const wrist=v(side*.024,-.078,.019),elbow=v(side*.26,-.68,.29);
+  const cuffEdge=wrist.clone().lerp(elbow,.082);
+  between(hand,elbow,cuffEdge,.115,.071,sleeve);
+  between(hand,cuffEdge,wrist,.073,.054,cuff);
+  orb(hand,side*.014,-.031,.009,.056,.072,.032,skin).rotation.z=side*.21;
   for(let i=0;i<4;i++){
-    const finger=orb(wrist,(i-1.5)*.025,.102+(i===1||i===2?.013:0),-.017,.015,.068,.017,hand);
-    finger.rotation.x=-.54;
+    const x=(i-1.5)*.025,reach=[.089,.108,.102,.081][i];
+    const knuckle=v(x,.011,-.003),joint=v(x,.054,paper?-.041:-.022),tip=v(x,reach,paper?-.035:-.065);
+    between(hand,knuckle,joint,.014,.012,skin);orb(hand,joint.x,joint.y,joint.z,.013,.014,.013,skin);
+    between(hand,joint,tip,.012,.009,skin);orb(hand,tip.x,tip.y,tip.z,.010,.010,.010,skin);
   }
-  const thumb=orb(wrist,-side*.063,.047,.028,.022,.054,.022,hand);
-  thumb.rotation.z=side*.59;
+  const base=v(-side*.038,-.026,.022),joint=v(-side*.068,.013,.038),tip=v(-side*.046,paper?.070:.033,paper?.034:-.014);
+  between(hand,base,joint,.022,.017,skin);orb(hand,joint.x,joint.y,joint.z,.017,.018,.017,skin);
+  between(hand,joint,tip,.017,.013,skin);orb(hand,tip.x,tip.y,tip.z,.014,.015,.013,skin);
+  return hand;
 }
 
 function mountDeckGrip(container,outfit){
   try{
-    const render=getObjectRenderer(),scene=new T.Scene(),hands=group(scene),camera=new T.OrthographicCamera(-.88,.88,.27,-.42,.01,10);
-    objectLights(scene);grip(hands,outfit,-1);grip(hands,outfit,1);
-    hands.position.y=.18;
-    camera.position.set(0,-.83,3);camera.lookAt(0,-.62,0);
-    render.setSize(440,173,false);render.render(scene,camera);
-    const image=document.createElement('img');image.alt='';image.draggable=false;image.src=render.domElement.toDataURL();
-    container.prepend(image);
+    const render=getObjectRenderer(),scene=new T.Scene(),camera=new T.OrthographicCamera(-.34,.25,.12,-.69,.01,10);
+    objectLights(scene);
+    const hand=grip(scene,outfit,-1,{paper:true});hand.rotation.z=-.19;
+    camera.position.set(0,0,3);camera.lookAt(0,0,0);
+    render.setSize(236,324,false);render.render(scene,camera);
+    const image=document.createElement('img');image.className='deck-grip';image.alt='';image.draggable=false;image.src=render.domElement.toDataURL();
+    container.querySelector('.hand-fan').prepend(image);
+    scene.traverse(node=>{if(node.geometry&&node.geometry!==sphereGeo)node.geometry.dispose();});
   }catch{return;}
 }
 
@@ -1560,8 +1614,10 @@ function mountObjectPreview(container,item,outfit){
   try{render=getObjectRenderer();}catch{return null;}
   const scene=new T.Scene(),holder=group(scene),object=group(holder),camera=new T.PerspectiveCamera(35,1,.05,12);
   const surface=render.domElement;
-  let visible=true,pointer=null,scale=1;
-  objectLights(scene);grip(scene,outfit,-1);grip(scene,outfit,1);
+  const {id}=item,paper=id>5&&id!==11;
+  let visible=true,pointer=null,scale=1,tilt=0;
+  objectLights(scene);
+  const hands=[-1,1].map(side=>grip(holder,outfit,side,{paper}));
   container.append(surface);surface.tabIndex=0;surface.setAttribute('aria-label','旋转藏品，可用方向键');
   const on= new AbortController();
   function draw(){
@@ -1569,10 +1625,11 @@ function mountObjectPreview(container,item,outfit){
     const {clientWidth:width,clientHeight:height}=container;
     if(!width||!height)return;
     camera.aspect=width/height;camera.updateProjectionMatrix();render.setSize(width,height,false);
-    camera.position.set(0,.08,camera.aspect<1.43?3.39:3.04);camera.lookAt(0,-.03,0);
+    const distance=(camera.aspect<1.25?3.66:3.14)/scale;
+    camera.position.set(0,Math.sin(tilt)*distance,Math.cos(tilt)*distance);
+    camera.lookAt(0,paper?-.06:-.12,0);
     render.render(scene,camera);
   }
-  const {id}=item;
   let model;
   if(id===1||id===4){
     const table=cardTable(object,0,0,0,{dual:id===4});model=table.mesh;
@@ -1591,19 +1648,45 @@ function mountObjectPreview(container,item,outfit){
   }else{
     model=group(object);
     const face=photo(model,id,0,0,.024,1.18,1.11,()=>{
-      backing.scale.x=face.scale.x+.034;backing.scale.y=face.scale.y+.034;draw();
+      placePaper(face.scale.x,face.scale.y);draw();
     });
     const backing=box(model,0,0,0,1.214,1.144,.043,id===12||id===13?warmWood:cream);
+    function placePaper(width,height){
+      backing.scale.x=width+.032;backing.scale.y=height+.032;
+      hands.forEach((hand,i)=>{
+        const side=i*2-1;
+        hand.position.set(side*(width*.37),-height*.50-.039,.016);
+        hand.rotation.z=-side*.09;
+      });
+    }
+    placePaper(1.18,1.11);
   }
   for(const child of [...model.children])if(child.userData.groundShadow){child.geometry.dispose();model.remove(child);}
-  const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(v(0,0,0));
-  const target=1.25/Math.max(size.x,size.y,size.z);
-  model.position.sub(bounds.getCenter(v(0,0,0)));
-  object.scale.setScalar(target);
-  function reset(){holder.rotation.set(id<=5?.22:.04,id<=5?-.40:0,0);scale=1;holder.scale.setScalar(scale);draw();}
-  function zoom(direction){scale=T.MathUtils.clamp(scale+direction*.15,.68,1.57);holder.scale.setScalar(scale);draw();}
+  if(!paper){
+    const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(v(0,0,0)),center=bounds.getCenter(v(0,0,0));
+    const ratio=(id===11?.77:1.05)/Math.max(size.x,size.y,size.z);
+    const radius=Math.max(.57,Math.hypot(size.x,size.z)*ratio*.5+.034),top=-.36;
+    model.position.set(-center.x,-bounds.min.y,-center.z);
+    object.scale.setScalar(ratio);object.position.y=top;
+    cone(holder,0,top-.042,0,radius,radius*.974,.073,warmWood,64);
+    cone(holder,0,top-.009,0,radius*.963,radius*.963,.018,textile(0x3d3931),64);
+    hands.forEach((hand,i)=>{
+      const side=i*2-1;
+      hand.position.set(side*radius*.70,top-.119,radius*.72+.055);
+      hand.rotation.y=side*.36;hand.rotation.z=-side*.17;
+    });
+  }
+  function reset(){object.rotation.y=paper?0:-.32;holder.rotation.set(0,0,0);tilt=paper?0:.24;scale=1;draw();}
+  function zoom(direction){scale=T.MathUtils.clamp(scale+direction*.13,.74,1.38);draw();}
   function rotate(dx,dy){
-    holder.rotation.y+=dx*.012;holder.rotation.x=T.MathUtils.clamp(holder.rotation.x+dy*.012,-1.16,1.16);draw();
+    if(paper){
+      holder.rotation.y=T.MathUtils.clamp(holder.rotation.y+dx*.012,-1.33,1.33);
+      holder.rotation.x=T.MathUtils.clamp(holder.rotation.x+dy*.012,-.66,.66);
+    }else{
+      object.rotation.y+=dx*.012;
+      tilt=T.MathUtils.clamp(tilt-dy*.009,-.10,.72);
+    }
+    draw();
   }
   function listen(name,handler,options={}){surface.addEventListener(name,handler,{...options,signal:on.signal});}
   listen('pointerdown',event=>{
@@ -1726,7 +1809,7 @@ $('#close-panel').addEventListener('click',close);
 function enter(index){
   entered=true;museum.classList.add('entered');$('#hud').hidden=false;
   world?.enter(role);go(index);
-  if(!world)roomPanel(index);else announce('拖动转头，点展品互动');
+  if(!world)roomPanel(index);else announce(matchMedia('(pointer:coarse)').matches?'滑动转头，点展品互动':'移动鼠标转头，快拨回位可继续往同一方向看');
 }
 function go(index){
   if(!entered){pendingDestination=index;wardrobe();return;}
@@ -1795,7 +1878,8 @@ function art(id,back){
   if(!back||item.room!==tour.room||!entered)actions.append(button(entered&&tour.room===item.room?'继续参观':'前往这个展厅',()=>entered&&tour.room===item.room?close():go(item.room)));
 }
 function held(item,back){
-  show('数字复制品',item.name,'held');
+  const onTray=item.id<=5||item.id===11;
+  show(onTray?'托盘上的数字复制品':'数字复制品',item.name,'held');
   body.innerHTML='<section class="object-preview" aria-label="手持藏品"></section><div class="panel-actions"></div>';
   const target=body.querySelector('.object-preview'),actions=body.querySelector('.panel-actions');
   const preview=previewObject?.(target,item,outfits[role]);
@@ -1926,7 +2010,7 @@ function summary(){
 }
 function help(){
   show('操作说明','怎样在展厅里逛？','help');
-  body.innerHTML='<ul class="controls-list"><li>电脑用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动，手机用屏幕方向键。</li><li>按住鼠标拖动或在屏幕上滑动，就能转头。右上角可切换第一、第三人称，电脑也可以用 <kbd>V</kbd> 切换。</li><li>点击展品或走近后按 <kbd>E</kbd> 互动。坐下后点「起身」或按空格。</li></ul><p>藏品详情使用馆藏图像。展厅陈设是依据展览大纲搭建的数字场景，人物和对话为参观体验编写。</p><div class="panel-actions"></div>';
+  body.innerHTML='<ul class="controls-list"><li>电脑用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动，手机用屏幕方向键。</li><li>在展厅画面内移动鼠标就能转头。快速反拨可以收回鼠标，再接着往原方向看。手机滑动转头。</li><li>用右上角按钮或 <kbd>V</kbd> 切换第一、第三人称。滚轮调整第三人称镜头远近。</li><li>点展品或走近按 <kbd>E</kbd> 互动。坐下后点「起身」或按空格。</li></ul><p>藏品详情使用馆藏图像。展厅陈设是依据展览大纲搭建的数字场景，人物和对话为参观体验编写。</p><div class="panel-actions"></div>';
   body.querySelector('.panel-actions').append(button('打开参观路线',guide));
 }
 function activate(spot){
