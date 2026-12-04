@@ -23,6 +23,7 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
 #minimap{top:86px;width:137px;background:#151a14d8}.bottom-hud #desktop-help{backdrop-filter:blur(7px)}
 #nearby{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #scene canvas{cursor:grab}#scene canvas.can-pick{cursor:pointer}#scene canvas.is-dragging{cursor:grabbing}
+.free-look #scene canvas{cursor:default}
 #camera-controls{position:absolute;top:162px;right:clamp(16px,4vw,66px);display:flex;gap:3px;padding:3px;background:#171a15ed;border:1px solid var(--line);border-radius:5px}
 #camera-controls button{min-height:35px;padding:5px 9px;border:1px solid transparent;border-radius:3px;background:none;font-size:13px;color:#ebddc4}
 #camera-controls button[aria-pressed=true]{background:#dcbd81;color:#241b10;font-weight:700}
@@ -1289,7 +1290,7 @@ function painterlyView(renderer){
   };
 }
 
-function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
+function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>{}) {
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.30));renderer.setClearColor(0x28231c);
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
@@ -1430,11 +1431,11 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
 
   let active=false,avatar=null,yaw=0,pitch=.15,room=0,near=null,paused=false,focusTime=performance.now(),zoom=2.55,walk=0;
   let seated=null,tableOpen=false,yawGoal=0,pitchGoal=.15,view='third',cameraDistance=2.55;
-  let aimed=null,lockRequested=false;
+  let aimed=null,lockRequested=false,softLook=false,lookCursor=null,edgeTurn=0;
   const pos=v(0,0,0),keys=new Set(),visited=new Set([0]);
   const blocked=(x,z,margin)=>colliders.some(c=>Math.abs(c.x-x)<c.w+margin&&Math.abs(c.z-z)<c.d+margin);
   const pickRoom=()=>rooms.findIndex(r=>Math.abs(r.x-pos.x)<4.003&&Math.abs(r.z-pos.z)<3.003);
-  function state(){onState({room,near,aimed,lookLocked:isLookLocked(),visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,view});}
+  function state(){onState({room,near,aimed,freeLook:isFreeLook(),visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,view});}
   function outfit(index){
     const facing=avatar?.mesh.rotation.y??yaw+Math.PI;
     if(avatar)people.remove(avatar.mesh);
@@ -1495,6 +1496,7 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
   const surface=renderer.domElement,ray=new T.Raycaster(),screen=new T.Vector2(),hit=new T.Vector3();let pointer=null;
   const supportsLook=typeof surface.requestPointerLock==='function';
   function isLookLocked(){return document.pointerLockElement===surface;}
+  function isFreeLook(){return isLookLocked()||softLook;}
   function pick(e){
     if(e){
       const bounds=surface.getBoundingClientRect();
@@ -1528,24 +1530,31 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
     yawGoal=yaw;cameraPosition(true);state();
   }
   function endDrag(){pointer=null;surface.classList?.remove('is-dragging');}
+  function resetLookCursor(){lookCursor=null;edgeTurn=0;}
   function releaseLook(){
     lockRequested=false;
     if(isLookLocked())document.exitPointerLock();
+    if(softLook){
+      softLook=false;aimed=null;resetLookCursor();state();
+    }
   }
   function lookFailed(){
     if(!lockRequested)return;
-    lockRequested=false;onLookError();
+    lockRequested=false;
+    if(!active||paused)return;
+    softLook=true;resetLookCursor();endDrag();surface.classList?.remove('can-pick');state();
+    onLookFallback();
   }
   function toggleLook(){
-    if(isLookLocked()){releaseLook();return;}
+    if(isFreeLook()){releaseLook();return;}
     if(!active||paused||lockRequested)return;
-    if(!supportsLook){onLookError();return;}
     lockRequested=true;
+    if(!supportsLook){lookFailed();return;}
     try{surface.requestPointerLock()?.catch(lookFailed);}catch{lookFailed();}
   }
   document.addEventListener('pointerlockchange',()=>{
     if(isLookLocked()&&(!lockRequested||!active||paused)){releaseLook();return;}
-    lockRequested=false;aimed=null;endDrag();keys.clear();
+    lockRequested=false;aimed=null;resetLookCursor();endDrag();keys.clear();
     surface.classList?.remove('can-pick');
     if(active)state();
   });
@@ -1555,13 +1564,22 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
   });
   surface.addEventListener('contextmenu',event=>{if(active)event.preventDefault();});
   surface.addEventListener('pointerdown',e=>{
-    if(!active||paused||isLookLocked()||pointer||(e.button!==0&&e.button!==2))return;
+    if(!active||paused||isFreeLook()||pointer||(e.button!==0&&e.button!==2))return;
     yawGoal=yaw;pitchGoal=pitch;
     pointer={id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY,moved:false};
     surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener('pointermove',e=>{
     if(!active||paused||isLookLocked())return;
+    if(softLook&&e.pointerType==='mouse'){
+      if(lookCursor)aim(e.clientX-lookCursor.x,e.clientY-lookCursor.y,.0042);
+      lookCursor={x:e.clientX,y:e.clientY};
+      const bounds=surface.getBoundingClientRect(),x=e.clientX-bounds.left,margin=Math.min(34,bounds.width*.1);
+      const right=margin?T.MathUtils.clamp((x-bounds.width+margin)/margin,0,1):0;
+      const left=margin?T.MathUtils.clamp((margin-x)/margin,0,1):0;
+      edgeTurn=right-left;
+      return;
+    }
     if(pointer&&pointer.id===e.pointerId){
       const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
       if(pointer.moved||Math.hypot(dx,dy)>5){
@@ -1574,7 +1592,7 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
   });
   surface.addEventListener('pointerup',e=>{
     if(!active||paused)return;
-    if(isLookLocked()){
+    if(isFreeLook()){
       if(e.button===2)releaseLook();
       else if(e.button===0){const target=pick();if(target)onPick(target);}
       return;
@@ -1588,7 +1606,7 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
     else{const target=pick(e);if(target)onPick(target);}
   });
   for(const name of ['pointercancel','lostpointercapture'])surface.addEventListener(name,e=>{if(pointer?.id===e.pointerId)endDrag();});
-  surface.addEventListener('pointerleave',()=>surface.classList?.remove('can-pick'));
+  surface.addEventListener('pointerleave',()=>{resetLookCursor();surface.classList?.remove('can-pick');});
   surface.addEventListener('wheel',e=>{
     if(!active||paused||e.ctrlKey||view!=='third')return;
     e.preventDefault();
@@ -1602,6 +1620,7 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
     if(active){
       const previous=room,old=near,previousAim=aimed;
       if(!paused){
+        if(softLook&&edgeTurn){yaw-=edgeTurn*dt*.65;yawGoal=yaw;}
         if(keys.has('q'))yawGoal+=dt*1.45;if(keys.has('e-rotate'))yawGoal-=dt*1.45;
         const damping=reduceMotion?1:1-Math.exp(-dt*24);
         yaw=T.MathUtils.lerp(yaw,yawGoal,damping);pitch=T.MathUtils.lerp(pitch,pitchGoal,damping);
@@ -1631,7 +1650,7 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
         }
       }
       cameraPosition(false,dt);
-      aimed=!paused&&isLookLocked()?pick():null;
+      aimed=!paused&&isFreeLook()?pick():null;
       if(room!==previous||old!==near||previousAim!==aimed)state();
     }
     for(const marker of spots){marker.node.visible=active&&marker===near&&!seated;marker.ping.scale.setScalar(!reduceMotion?1.09+Math.sin(now*.005)*.09:1);}
@@ -1668,7 +1687,7 @@ function createMuseum(container,onState,onPick=()=>{},onLookError=()=>{}) {
   return {
     enter(i){if(!active){active=true;outfit(i);jump(0);}else outfit(i);},jump,outfit,sit,stand,
     toggleTable(){if(!active)return null;if(room!==1)jump(1);tableOpen=!tableOpen;pos.set(5.75,0,1.06);yaw=yawGoal=Math.PI;pitch=pitchGoal=.38;seated=null;avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=0;seatedPose(avatar,false);cameraPosition(true);state();return tableOpen;},
-    setView,centerView,toggleLook,releaseLook,supportsLook,
+    setView,centerView,toggleLook,releaseLook,
     pause(flag){paused=flag;keys.clear();endDrag();if(flag){releaseLook();yawGoal=yaw;pitchGoal=pitch;}},key(name,down){if(down&&!paused)keys.add(name);else keys.delete(name);}
   };
 }
@@ -1880,7 +1899,8 @@ function update(state){
   tour=state;const r=rooms[tour.room],note=routeNotes[tour.room];
   $('#room-stage').textContent=r.stage;$('#room-name').textContent=r.name;$('#room-note').textContent=note.title;
   document.querySelectorAll('[data-view]').forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.view===state.view)));
-  const looking=Boolean(state.lookLocked),reticle=$('#look-reticle');
+  const looking=Boolean(state.freeLook),reticle=$('#look-reticle');
+  museum.classList.toggle('free-look',looking);
   $('#look-toggle').setAttribute('aria-pressed',String(looking));
   $('#drag-hint').hidden=looking;$('#locked-hint').hidden=!looking;
   reticle.hidden=!looking;reticle.classList.toggle('on-target',Boolean(state.aimed));
@@ -1904,8 +1924,8 @@ async function setupWorld(){
   try{
     const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=World;
     previewObject=mountObjectPreview;previewGrip=mountDeckGrip;
-    world=createMuseum($('#scene'),update,activate,()=>announce('可按住鼠标左键或右键拖动转头'));
-    $('#look-toggle').hidden=!world.supportsLook;previewOutfits=outfitPreviews;
+    world=createMuseum($('#scene'),update,activate,()=>announce('自由环视已开启，光标靠画面左右边缘可继续转头'));
+    $('#look-toggle').hidden=false;previewOutfits=outfitPreviews;
     if(entered){world.enter(role);world.jump(tour.room);world.pause(dialog.open);}
     const figures=[...body.querySelectorAll('.role canvas')];if(figures.length)previewOutfits(figures);
   }catch(error){
@@ -2195,7 +2215,7 @@ window.addEventListener('keydown',event=>{
   if(!entered||dialog.open||event.ctrlKey||event.metaKey||event.altKey)return;
   const pressed=event.key.toLowerCase(),key=mapKey[pressed]??pressed;
   if(key==='e'&&!event.repeat){event.preventDefault();activate(tour.aimed??tour.near);}
-  if(key==='escape'&&tour.lookLocked){event.preventDefault();world?.releaseLook();}
+  if(key==='escape'&&tour.freeLook){event.preventDefault();world?.releaseLook();}
   if(key==='v'&&!event.repeat){event.preventDefault();world?.setView(tour.view==='first'?'third':'first');}
   if(key==='c'&&!event.repeat){event.preventDefault();world?.centerView();}
   if(key===' '&&tour.seated&&!event.repeat){event.preventDefault();world?.stand();}
