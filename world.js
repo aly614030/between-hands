@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import { rooms, outfits, exhibits, exhibitPreview, characters, closingText } from './exhibition.js';
+import { rooms, outfits, exhibits, exhibitPreview, characters, closingText } from './exhibition.js?v=71ab82d0332c';
 
 const woodColors = [0x5f3823,0x3b2116,0x9a632e];
 const v = (x,y,z) => new T.Vector3(x,y,z);
@@ -7,6 +7,11 @@ const boxGeo = new T.BoxGeometry(1,1,1);
 const sphereGeo = new T.SphereGeometry(1,24,16);
 const palette = new Map();
 const canvas = (w,h) => Object.assign(document.createElement('canvas'),{width:w,height:h});
+
+function scenePixelRatio(width,height,touch) {
+  const pixelBudget=touch?2_600_000:8_400_000;
+  return Math.min(devicePixelRatio||1,touch?2.75:2.5,Math.sqrt(pixelBudget/(width*height)));
+}
 
 function matte(color, roughness=.72, metalness=0) {
   const key = `${color}-${roughness}-${metalness}`;
@@ -28,29 +33,31 @@ function group(g,x=0,y=0,z=0,yaw=0) {
 }
 function texture(surface, repeat=1) {
   const map=new T.CanvasTexture(surface);
-  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
   if(repeat!==1){map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(repeat,repeat);}
   return map;
 }
 function seeded(seed) {return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 function floorTexture(dark) {
-  const c=canvas(768,576),ctx=c.getContext('2d'),r=seeded(1721);
+  const width=768,height=576,c=canvas(width*2,height*2),ctx=c.getContext('2d'),r=seeded(1721);
+  ctx.scale(2,2);
   for(let row=0;row<22;row++){
-    const h=c.height/22,y=row*h;let x=row%2?-120:0;
-    while(x<c.width){
-      const width=120+r()*230, light=(dark?22:29)+r()*11;
-      ctx.fillStyle=`hsl(${24+r()*12},35%,${light}%)`;ctx.fillRect(x,y,width,h);
-      ctx.strokeStyle='#25140c82';ctx.strokeRect(x,y,width,h);
+    const h=height/22,y=row*h;let x=row%2?-120:0;
+    while(x<width){
+      const plank=120+r()*230, light=(dark?22:29)+r()*11;
+      ctx.fillStyle=`hsl(${24+r()*12},35%,${light}%)`;ctx.fillRect(x,y,plank,h);
+      ctx.strokeStyle='#25140c82';ctx.strokeRect(x,y,plank,h);
       for(let i=0;i<33;i++){
-        const yy=y+r()*h;ctx.strokeStyle=r()>.5?'#e7ab7029':'#26150f2c';ctx.beginPath();ctx.moveTo(x,yy);ctx.bezierCurveTo(x+width*.25,yy+r()*6,x+width*.62,yy-r()*6,x+width,yy+r()*5);ctx.stroke();
+        const yy=y+r()*h;ctx.strokeStyle=r()>.5?'#e7ab7029':'#26150f2c';ctx.beginPath();ctx.moveTo(x,yy);ctx.bezierCurveTo(x+plank*.25,yy+r()*6,x+plank*.62,yy-r()*6,x+plank,yy+r()*5);ctx.stroke();
       }
-      x+=width;
+      x+=plank;
     }
   }
   return texture(c);
 }
 function furnitureGrain() {
-  const c=canvas(384,384),ctx=c.getContext('2d'),r=seeded(39);
+  const c=canvas(768,768),ctx=c.getContext('2d'),r=seeded(39);
+  ctx.scale(2,2);
   ctx.fillStyle='#e9bb92';ctx.fillRect(0,0,384,384);
   for(let i=0;i<240;i++){
     const y=r()*384,flow=r()*15;
@@ -146,14 +153,14 @@ function loadPhoto(url){
   if(!photos.has(url))photos.set(url,new Promise(resolve=>photoLoader.load(url,m=>{m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;resolve(m);},undefined,()=>resolve(null))));
   return photos.get(url);
 }
-function photo(g,id,x,y,z,width,height,onLoad=()=>{}) {
+function photo(g,id,x,y,z,width,height,{onLoad=()=>{},schedule=load=>load()}={}) {
   const panel=plane(g,x,y,z,width,height,new T.MeshStandardMaterial({color:0xe1d1ad,roughness:.86,emissive:0x5a4d36,emissiveIntensity:.24}));
   const fit=map=>{
     const ratio=map.image.width/map.image.height;
     panel.scale.x=Math.min(width,height*ratio);panel.scale.y=Math.min(height,width/ratio);
     panel.material.map=map;panel.material.color.set(0xffffff);panel.material.needsUpdate=true;
   };
-  loadPhoto(exhibitPreview(id)).then(m=>{if(m)fit(m);onLoad();});
+  schedule(()=>loadPhoto(exhibitPreview(id)).then(m=>{if(m)fit(m);onLoad();}));
   return panel;
 }
 function panelSign(g,x,y,z,yaw,w,h,lines) {
@@ -213,7 +220,7 @@ function wallTimeline(g,x,z,yaw) {
   const p=group(g,x,1.98,z,yaw);
   plane(p,0,0,0,3.76,1.08,new T.MeshBasicMaterial({map:texture(c),transparent:true,depthWrite:false,alphaTest:.02}));
 }
-function frame(g,id,x,y,z,yaw,w,h,highlight=false,imageWidth=w-.11,imageHeight=h-.11) {
+function frame(g,id,x,y,z,yaw,w,h,highlight,imageWidth,imageHeight,schedule) {
   const p=group(g,x,y,z,yaw), border=highlight?.087:.045;
   box(p,0,0,.045,w+border*2,h+border*2,.085,trim);
   const channel=matte(0x8f6434,.68,.14),rim=matte(0xd4ac64,.67,.18);
@@ -224,7 +231,7 @@ function frame(g,id,x,y,z,yaw,w,h,highlight=false,imageWidth=w-.11,imageHeight=h
     box(p,0,side*(h/2+border*.57),.107,w+border*1.39,border*.13,.012,rim);
     box(p,side*(w/2+border*.57),0,.107,border*.13,h+border*1.12,.012,rim);
   }
-  photo(p,id,0,0,.133,imageWidth,imageHeight);
+  photo(p,id,0,0,.133,imageWidth,imageHeight,{schedule});
   const item=exhibits[id-1];
   panelSign(p,0,-h/2-.16,.012,0,Math.min(1.12,w+.14),.135,[item.name,item.date],true);
   if(highlight) {
@@ -232,7 +239,7 @@ function frame(g,id,x,y,z,yaw,w,h,highlight=false,imageWidth=w-.11,imageHeight=h
     box(p,0,h/2+.145,.132,w*.44,.016,.047,lampMaterial);
   }
 }
-function galleryCase(g,id,x,z,yaw,w=.95,d=.76) {
+function galleryCase(g,id,x,z,yaw,w,d,schedule) {
   const p=group(g,x,0,z,yaw),glass=new T.MeshPhysicalMaterial({color:0xc7e6df,roughness:.16,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide});
   shadow(p,0,0,w*.68,d*.75);box(p,0,.44,0,w,.88,d,darkWood);
   box(p,0,.91,0,w+.05,.06,d+.05,gold);box(p,0,.95,0,w,.045,d,matte(0x53463b));
@@ -240,7 +247,7 @@ function galleryCase(g,id,x,z,yaw,w=.95,d=.76) {
   box(display,0,0,0,w*.91,d*.85,.035,matte(0x262622));
   const [imageWidth,imageHeight]={6:[w*.86,d*.80],7:[.18,.133],8:[.291,.445],9:[.60,.42],10:[.055,.088],11:[.126,.134],16:[.066,.066]}[id];
   if(id===11)orb(display,0,0,.035,.075,.071,.064,red);
-  photo(display,id,0,0,id===11?.102:.024,imageWidth,imageHeight);
+  photo(display,id,0,0,id===11?.102:.024,imageWidth,imageHeight,{schedule});
   for(const sx of [-1,1])for(const sz of [-1,1])box(p,sx*w/2,1.18,sz*d/2,.022,.46,.022,gold);
   box(p,0,1.42,0,w,.024,d,glass);box(p,0,1.19,d/2,w,.45,.012,glass);
   box(p,-w/2,1.19,0,.012,.45,d,glass);box(p,w/2,1.19,0,.012,.45,d,glass);
@@ -526,63 +533,10 @@ const visitorSeats={
   21:{room:5,x:-.89,z:-5.35,yaw:Math.PI,exit:[.10,-5.37]}
 };
 
-function painterlyView(renderer){
-  if(typeof renderer.setRenderTarget!=='function')return null;
-  const floatColor=renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float');
-  const target=new T.WebGLRenderTarget(1,1,{type:floatColor?T.HalfFloatType:T.UnsignedByteType});
-  if(renderer.capabilities.isWebGL2&&!floatColor)target.samples=2;
-  const screen=new T.Scene(),camera=new T.Camera();
-  const paint=new T.ShaderMaterial({
-    uniforms:{view:{value:target.texture},texel:{value:new T.Vector2(1,1)}},
-    depthTest:false,depthWrite:false,
-    vertexShader:`varying vec2 picture;
-      void main(){picture=uv;gl_Position=vec4(position.xy,0.0,1.0);}`,
-    fragmentShader:`uniform sampler2D view;
-      uniform vec2 texel;
-      varying vec2 picture;
-      float value(vec3 pigment){return dot(pigment,vec3(.2126,.7152,.0722));}
-      float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-      vec3 stroke(vec2 offset,vec3 base){
-        vec3 pigment=texture2D(view,picture+offset*texel).rgb;
-        return mix(pigment,base,smoothstep(.017,.12,abs(value(pigment)-value(base))));
-      }
-      void main(){
-        vec2 pixel=picture/texel;
-        vec3 base=texture2D(view,picture).rgb;
-        float variation=grain(floor(vec2(pixel.x+pixel.y*.6,pixel.y)/vec2(7.0,3.0)));
-        vec2 brush=vec2(1.9+variation*1.3,.83-variation*.4);
-        vec3 pigment=(base*2.0+stroke(brush,base)+stroke(-brush,base)
-          +stroke(vec2(-.8,1.25),base)+stroke(vec2(.8,-1.25),base))/6.0;
-        float light=value(pigment);
-        vec3 glaze=mix(vec3(.91,.97,1.07),vec3(1.075,1.01,.89),smoothstep(.08,.72,light));
-        float tooth=sin(pixel.x*2.1+sin(pixel.y*.29)*.23)*sin(pixel.y*2.02);
-        float brushMark=(variation-.5)*.055+tooth*.027;
-        vec2 edge=(picture-.5)*vec2(.91,.73);
-        pigment=mix(base,pigment,.84)*glaze*(1.0+brushMark)*max(.85,1.0-dot(edge,edge)*.24);
-        gl_FragColor=vec4(pigment,1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`
-  });
-  const sheet=new T.Mesh(new T.PlaneGeometry(2,2),paint);sheet.frustumCulled=false;screen.add(sheet);
-  return {
-    resize(width,height){
-      const ratio=Math.min(renderer.getPixelRatio(),Math.sqrt(1500000/Math.max(1,width*height)));
-      const w=Math.max(1,Math.round(width*ratio)),h=Math.max(1,Math.round(height*ratio));
-      target.setSize(w,h);paint.uniforms.texel.value.set(1/w,1/h);
-    },
-    draw(scene,viewpoint){
-      renderer.setRenderTarget(target);renderer.render(scene,viewpoint);
-      renderer.setRenderTarget(null);renderer.render(screen,camera);
-    }
-  };
-}
-
 export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>{},{touch=false,onContextLost=()=>{}}={}) {
-  const renderer=new T.WebGLRenderer({antialias:!touch,powerPreference:touch?'default':'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1:1.30));renderer.setClearColor(0x28231c);
+  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:touch?'default':'high-performance'});
+  renderer.setClearColor(0x28231c);
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
-  const painted=touch?null:painterlyView(renderer);
   container.append(renderer.domElement);
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.055,43),architecture=group(scene),people=group(scene);
   scene.add(new T.HemisphereLight(0xffecd2,0x847162,1.13));
@@ -591,6 +545,7 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
   const floors={oak:new T.MeshStandardMaterial({map:floorTexture(false),roughness:.68}),dark:new T.MeshStandardMaterial({map:floorTexture(true),roughness:.72})};
   const rugs={rust:wovenTexture('#572d27','#bf9860','#a9614a'),green:wovenTexture('#2c4239','#a98c5e','#768572'),plum:wovenTexture('#3c2a37','#b29167','#8f5b59')};
   const colliders=[],spots=[],cast=[];
+  const queuedPhotos=rooms.map(()=>[]),queuePhoto=queuedPhotos.map(queue=>load=>queue.push(load));
   const addCollider=(x,z,w,d)=>colliders.push({x,z,w,d});
   function spot(zone,type,id,x,z,label,target=[x,1.25,z,.37]){
     const p=group(scene,x,.031,z);
@@ -634,7 +589,7 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
   wallTimeline(architecture,15.64,2.974,Math.PI);
   const cases=[[6,13.90,-1.76,0,1.12],[7,13.65,1.96,Math.PI,.90],[8,16.43,1.96,Math.PI,.91],[9,18.91,-.59,-Math.PI/2,1.20],[10,18.91,-2.06,-Math.PI/2,.85],[11,18.91,.82,-Math.PI/2,.85]];
   cases.forEach(([id,x,z,yaw,w])=>{
-    galleryCase(architecture,id,x,z,yaw,w,.76);
+    galleryCase(architecture,id,x,z,yaw,w,.76,queuePhoto[2]);
     addCollider(x,z,yaw===-Math.PI/2?.38:w/2,yaw===-Math.PI/2?w/2:.38);
     const reach=id===9?1.04:.86;
     spot(2,'art',id,x+Math.sin(yaw)*reach,z+Math.cos(yaw)*reach,exhibits[id-1].name,[x,1.21,z,id===9?.57:.45]);
@@ -650,7 +605,7 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
 
   const portraits=[[12,13.96,1.64,-8.979,0,.83,.95,.584,.686],[13,16.03,1.67,-8.978,0,1.32,1.13,.984,.791]];
   portraits.forEach(([id,x,y,z,yaw,w,h,iw,ih])=>{
-    frame(architecture,id,x,y,z,yaw,w,h,id===13,iw,ih);
+    frame(architecture,id,x,y,z,yaw,w,h,id===13,iw,ih,queuePhoto[3]);
     spot(3,'art',id,x+Math.sin(yaw)*.91,z+Math.cos(yaw)*.91,exhibits[id-1].name,[x,y,z,Math.max(.32,Math.max(w,h)*.49)]);
   });
   const alcove=[[14,19.49,-7.32,-1.21,'桌边的交往','多人同桌，形成社交场面',.64,.46,.335,.208],[15,19.49,-5.58,-1.91,'谁在玩牌','单幅描绘女性玩家',.50,.55,.186,.228]];
@@ -662,11 +617,11 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
     box(wing,0,2.58,.090,1.64,.064,.063,trim);
     for(const side of [-1,1])box(wing,side*.78,1.37,.091,.030,2.40,.032,trim);
     wallCopy(wing,0,2.20,.087,0,1.37,.53,'同一张牌桌',title,[caption],{dark:true});
-    frame(wing,id,0,1.54,.09,0,w,h,false,iw,ih);
+    frame(wing,id,0,1.54,.09,0,w,h,false,iw,ih,queuePhoto[3]);
     addCollider(x,z,.36,.78);
     spot(3,'art',id,x+Math.sin(yaw)*.79,z+Math.cos(yaw)*.79,exhibits[id-1].name,[x+Math.sin(yaw)*.14,1.54,z+Math.cos(yaw)*.14,.38]);
   }
-  galleryCase(architecture,16,12.83,-7.83,Math.PI/2,.74,.61);
+  galleryCase(architecture,16,12.83,-7.83,Math.PI/2,.74,.61,queuePhoto[3]);
   addCollider(12.83,-7.83,.32,.38);
   spot(3,'art',16,13.59,-7.83,exhibits[15].name,[12.83,1.25,-7.83,.40]);
   sconce(architecture,14.48,-8.87,0);sconce(architecture,17.55,-8.87,0);
@@ -674,7 +629,7 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
 
   const prints=[[17,10.24,1.57,-8.979,0,.58,.48,.273,.211],[18,7.98,1.60,-8.979,0,.69,.58,.394,.29],[19,7.62,1.60,-3.022,Math.PI,.80,.66,.385,.307],[20,5.43,1.64,-8.979,0,.61,.75,.29,.425]];
   prints.forEach(([id,x,y,z,yaw,w,h,iw,ih])=>{
-    frame(architecture,id,x,y,z,yaw,w,h,id===19,iw,ih);
+    frame(architecture,id,x,y,z,yaw,w,h,id===19,iw,ih,queuePhoto[4]);
     spot(4,'art',id,x,z+Math.cos(yaw)*.91,exhibits[id-1].name,[x,y,z,Math.max(.32,Math.max(w,h)*.49)]);
   });
 
@@ -689,7 +644,7 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
   wallCopy(architecture,0,2.57,-3.024,Math.PI,5.9,.50,'回看展览','一局牌的四个侧面',[]);
   const reprise=[[1,2.49],[9,.83],[13,-.83],[19,-2.49]];
   for(const [id,x] of reprise){
-    frame(architecture,id,x,1.67,-3.025,Math.PI,1.01,.63,false,.83,.49);
+    frame(architecture,id,x,1.67,-3.025,Math.PI,1.01,.63,false,.83,.49,queuePhoto[5]);
     spot(5,'art',id,x,-3.86,exhibits[id-1].name,[x,1.66,-3.20,.45]);
   }
 
@@ -723,7 +678,13 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
   const pos=v(0,0,0),keys=new Set(),visited=new Set([0]);
   const blocked=(x,z,margin)=>colliders.some(c=>Math.abs(c.x-x)<c.w+margin&&Math.abs(c.z-z)<c.d+margin);
   const pickRoom=()=>rooms.findIndex(r=>Math.abs(r.x-pos.x)<4.003&&Math.abs(r.z-pos.z)<3.003);
-  function state(){onState({room,near,aimed,freeLook:isFreeLook(),visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,view});}
+  function state(){
+    if(active){
+      for(const load of queuedPhotos[room].splice(0))load();
+      if(room+1<rooms.length)for(const load of queuedPhotos[room+1].splice(0))load();
+    }
+    onState({room,near,aimed,freeLook:isFreeLook(),visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,view});
+  }
   function outfit(index){
     const facing=avatar?.mesh.rotation.y??yaw+Math.PI;
     if(avatar)people.remove(avatar.mesh);
@@ -779,7 +740,16 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
     avatar.mesh.visible=distance>.56;
     lookAt.set(pos.x-dx*.46,pivot-Math.sin(pitch)*.46,pos.z-dz*.46);camera.lookAt(lookAt);
   }
-  function resize(){const w=container.clientWidth,h=container.clientHeight;camera.aspect=w/Math.max(h,1);camera.fov=w<h?72:60;camera.updateProjectionMatrix();renderer.setSize(w,h,false);painted?.resize(w,h);}
+  let viewWidth=0,viewHeight=0,viewRatio=0;
+  function resize(){
+    const {clientWidth:width,clientHeight:height}=container;
+    if(!width||!height)return;
+    const ratio=scenePixelRatio(width,height,touch);
+    if(width===viewWidth&&height===viewHeight&&ratio===viewRatio)return;
+    viewWidth=width;viewHeight=height;viewRatio=ratio;
+    camera.aspect=width/height;camera.fov=width<height?72:60;camera.updateProjectionMatrix();
+    renderer.setDrawingBufferSize(width,height,ratio);
+  }
   window.addEventListener('resize',resize);resize();
   window.visualViewport?.addEventListener('resize',resize);
   const surface=renderer.domElement,ray=new T.Raycaster(),screen=new T.Vector2(),hit=new T.Vector3();let pointer=null;
@@ -970,8 +940,7 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
     const target=tableOpen?-1.64:0;
     mechanism.leaf.rotation.x=reduceMotion?target:T.MathUtils.lerp(mechanism.leaf.rotation.x,target,.11);
     if(active&&(!touch||now-drawTime>=1000/40)){
-      if(painted)painted.draw(scene,camera);
-      else renderer.render(scene,camera);
+      renderer.render(scene,camera);
       drawTime=now;
     }
     if(active)frameId=requestAnimationFrame(tick);
@@ -997,7 +966,6 @@ let objectRenderer;
 function getObjectRenderer(){
   if(!objectRenderer){
     objectRenderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-    objectRenderer.setPixelRatio(Math.min(devicePixelRatio,1.55));
     objectRenderer.toneMapping=T.ACESFilmicToneMapping;
     objectRenderer.toneMappingExposure=1.38;
     objectRenderer.setClearColor(0x000000,0);
@@ -1042,7 +1010,7 @@ export function mountDeckGrip(container,outfit){
     objectLights(scene);
     const hand=grip(scene,outfit,-1,{paper:true,fingersHidden:true});hand.rotation.z=-.19;
     camera.position.set(0,0,3);camera.lookAt(0,0,0);
-    render.setSize(348,324,false);render.render(scene,camera);
+    render.setDrawingBufferSize(348,324,Math.min(devicePixelRatio||1,2.5));render.render(scene,camera);
     const image=document.createElement('img');image.className='deck-grip';image.alt='';image.draggable=false;image.src=render.domElement.toDataURL();
     container.querySelector('.hand-fan').prepend(image);
     scene.traverse(node=>{if(node.geometry&&node.geometry!==sphereGeo)node.geometry.dispose();});
@@ -1064,7 +1032,11 @@ export function mountObjectPreview(container,item,outfit){
     if(!visible)return;
     const {clientWidth:width,clientHeight:height}=container;
     if(!width||!height)return;
-    camera.aspect=width/height;camera.updateProjectionMatrix();render.setSize(width,height,false);
+    if(camera.aspect!==width/height){
+      camera.aspect=width/height;camera.updateProjectionMatrix();
+    }
+    const ratio=Math.min(devicePixelRatio||1,2.5);
+    if(surface.width!==Math.floor(width*ratio)||surface.height!==Math.floor(height*ratio))render.setDrawingBufferSize(width,height,ratio);
     const distance=(camera.aspect<1.25?3.66:3.14)/scale;
     camera.position.set(0,Math.sin(tilt)*distance,Math.cos(tilt)*distance);
     camera.lookAt(0,paper?-.06:-.12,0);
@@ -1087,9 +1059,9 @@ export function mountObjectPreview(container,item,outfit){
     }
   }else{
     model=group(object);
-    const face=photo(model,id,0,0,.024,1.18,1.11,()=>{
+    const face=photo(model,id,0,0,.024,1.18,1.11,{onLoad:()=>{
       placePaper(face.scale.x,face.scale.y);draw();
-    });
+    }});
     const backing=box(model,0,0,0,1.214,1.144,.043,id===12||id===13?warmWood:cream);
     function placePaper(width,height){
       backing.scale.x=width+.032;backing.scale.y=height+.032;
@@ -1156,12 +1128,12 @@ export function outfitPreviews(elements){
   let render;
   try{render=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}
   catch{return;}
-  render.setSize(140,170);render.setClearColor(0x000000,0);render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.30;
+  render.setDrawingBufferSize(140,170,Math.min(devicePixelRatio||1,2.5));render.setClearColor(0x000000,0);render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.30;
   const camera=new T.PerspectiveCamera(33,140/170,.1,20);camera.position.set(1.43,1.40,3.04);camera.lookAt(0,.88,0);
   elements.forEach((target,i)=>{
     const stage=new T.Scene();stage.add(new T.HemisphereLight(0xfff0d4,0x75634b,2));const key=new T.DirectionalLight(0xffe4b6,2.0);key.position.set(2,3,3);stage.add(key);
     buildAvatar(stage,outfits[i]);render.render(stage,camera);
-    target.width=140;target.height=170;target.getContext('2d').drawImage(render.domElement,0,0);
+    target.width=render.domElement.width;target.height=render.domElement.height;target.getContext('2d').drawImage(render.domElement,0,0);
   });
   render.dispose();render.forceContextLoss();
   return true;

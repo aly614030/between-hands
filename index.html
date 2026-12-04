@@ -230,15 +230,15 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
       <section class="cover-gallery" aria-label="油画画廊">
         <div class="cover-window" id="cover-window"><div class="cover-rail">
           <figure class="cover-painting">
-            <div class="cover-frame"><img id="cover-art" src="art-13.webp" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
+            <div class="cover-frame"><img id="cover-art" src="art-13.webp?v=71ab82d0332c" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
             <figcaption><button data-cover-art="13" type="button">《客厅里的纸牌玩家》</button><span>小皮埃尔·路易·迪梅尼尔，约 1756–1759 年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-12.webp" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
+            <div class="cover-frame"><img src="art-12.webp?v=71ab82d0332c" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
             <figcaption><button data-cover-art="12" type="button">《一对正在打牌的人与女仆》</button><span>彼得·德·霍赫，约 1665–1675 年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-cover-leisure.webp" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
+            <div class="cover-frame"><img src="art-cover-leisure.webp?v=71ab82d0332c" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
             <figcaption><a href="https://www.metmuseum.org/art/collection/search/459086" target="_blank" rel="noopener">《雅室闲暇》</a><span>彼得·德·霍赫，约 1663–1665 年</span></figcaption>
           </figure>
         </div></div>
@@ -315,11 +315,11 @@ const exhibits = [
   [4,'惠斯特牌局','A Real Rubber! At Whist','约 1825 年','英国','手工上色蚀刻与飞尘腐蚀版画','1970.541.210',392514,'George Hunt 据 M. Egerton 的设计刻制。看一看玩家们的面部表情和动作，牌局也是情绪与幽默的来源。','42.5 × 29 cm']
 ].map(([room,name,en,date,place,material,accession,met,story,size],index)=>({id:index+1,room,name,en,date,place,material,accession,met,story,size}));
 
-const imagePath = id => `art-${String(id).padStart(2,'0')}.webp`;
+const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=71ab82d0332c`;
 const metLink = item => `https://www.metmuseum.org/art-collection/search/${item.met}`;
 const periodRoom = 'https://www.metmuseum.org/about-the-met/collection-areas/the-american-wing/period-rooms/verplanck-room';
-const deckPath = () => 'art-cloisters-full.webp';
-const silverPath = i => `art-silver-${i+1}.webp`;
+const deckPath = () => 'art-cloisters-full.webp?v=71ab82d0332c';
+const silverPath = i => `art-silver-${i+1}.webp?v=71ab82d0332c`;
 
 function exhibitPreview(id){
   if(id===6)return deckPath();
@@ -809,7 +809,7 @@ async function setupWorld(){
     // Let the entry button and loading panel paint before initializing WebGL.
     await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
     if(!loadingWorld)return;
-    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js');
+    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=71ab82d0332c');
     if(!loadingWorld)return;
     const destination=tour.room,visited=tour.visited;
     world=createMuseum($('#scene'),update,activate,()=>announce('自由环视已开启，光标靠画面左右边缘可继续转头'),{touch:touchTour,onContextLost:()=>floorTour()});

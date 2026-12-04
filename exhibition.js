@@ -40,11 +40,11 @@ export const exhibits = [
   [4,'惠斯特牌局','A Real Rubber! At Whist','约 1825 年','英国','手工上色蚀刻与飞尘腐蚀版画','1970.541.210',392514,'George Hunt 据 M. Egerton 的设计刻制。看一看玩家们的面部表情和动作，牌局也是情绪与幽默的来源。','42.5 × 29 cm']
 ].map(([room,name,en,date,place,material,accession,met,story,size],index)=>({id:index+1,room,name,en,date,place,material,accession,met,story,size}));
 
-export const imagePath = id => `art-${String(id).padStart(2,'0')}.webp`;
+export const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=71ab82d0332c`;
 export const metLink = item => `https://www.metmuseum.org/art-collection/search/${item.met}`;
 export const periodRoom = 'https://www.metmuseum.org/about-the-met/collection-areas/the-american-wing/period-rooms/verplanck-room';
-export const deckPath = () => 'art-cloisters-full.webp';
-export const silverPath = i => `art-silver-${i+1}.webp`;
+export const deckPath = () => 'art-cloisters-full.webp?v=71ab82d0332c';
+export const silverPath = i => `art-silver-${i+1}.webp?v=71ab82d0332c`;
 
 export function exhibitPreview(id){
   if(id===6)return deckPath();
