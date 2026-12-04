@@ -21,28 +21,65 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
 #scene canvas.can-pick{cursor:pointer}.room-label{top:86px;text-align:left;max-width:calc(100vw - 142px);border:0;border-radius:4px;border-left:2px solid var(--gold);background:#151a14d8}
 .room-label:hover{background:#2c3125}.room-label span{letter-spacing:.09em}.room-label small{margin-top:4px}
 #minimap{top:86px;width:137px;background:#151a14d8}.bottom-hud #desktop-help{backdrop-filter:blur(7px)}
-#look-control{margin-left:8px;padding:2px 5px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--gold);font-size:13px}
-#look-control[aria-pressed=false]{color:var(--muted)}#nearby{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-#aim-reticle{position:absolute;z-index:1;top:50%;left:50%;width:7px;height:7px;transform:translate(-50%,-50%);border:1px solid #fff0ca;border-radius:50%;box-shadow:0 0 5px #1a170b;pointer-events:none}
+#nearby{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#scene canvas{cursor:grab}#scene canvas.is-dragging{cursor:grabbing}
+#camera-controls{position:absolute;top:162px;right:clamp(16px,4vw,66px);display:flex;gap:3px;padding:3px;background:#171a15ed;border:1px solid var(--line);border-radius:5px}
+#camera-controls button{min-height:35px;padding:5px 9px;border:1px solid transparent;border-radius:3px;background:none;font-size:13px;color:#ebddc4}
+#camera-controls button[aria-pressed=true]{background:#dcbd81;color:#241b10;font-weight:700}
+#camera-controls button:hover{border-color:var(--gold)}.floor-mode #camera-controls{display:none}
 .room-essay{font:700 25px var(--serif);margin:0 0 12px}.route-transition{border-left:2px solid var(--gold);padding:4px 0 4px 13px}#panel-body .route-transition{color:var(--gold)}
 .route-item small{font-size:13px;color:var(--muted);line-height:1.55}.route-item span{color:var(--gold)}
 .image-stage{--image-zoom:1;--image-x:0%;--image-y:0%;display:grid;place-items:center;position:relative;height:clamp(235px,45vh,480px);overflow:hidden;border:1px solid var(--line);border-radius:4px;background:#151914;color:var(--muted)}
 .image-stage img{width:100%;height:100%;object-fit:contain;transform:translate(var(--image-x),var(--image-y)) scale(var(--image-zoom));user-select:none;pointer-events:none;min-width:0;min-height:0;transition:transform 120ms ease-out}
 .image-stage.zoomed{cursor:grab;touch-action:none}.image-stage.zoomed:active{cursor:grabbing}.image-stage.zoomed:active img{transition:none}
 .zoom-controls,.detail-tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0}.zoom-controls span{margin-left:auto;font-size:13px;color:var(--muted)}
-.zoom-controls button,.detail-tab,.suit-tab,.rank-tab{background:#151a14;border:1px solid var(--line);padding:7px 10px;border-radius:4px;font-size:14px}
-.detail-tab:hover,.zoom-controls button:hover,.suit-tab:hover,.rank-tab:hover{border-color:var(--gold)}#panel-body .detail-note{font-size:14px;margin:4px 0;color:var(--gold)}
-.deck-layout{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(0,1.1fr);gap:22px;margin-top:15px}.deck-mat{display:grid;place-items:center;align-content:center;gap:12px;min-height:366px;padding:17px;background:radial-gradient(ellipse at 50% 40%,#4f5f47,#243b2e 77%);border:1px solid #bc905b7d;border-radius:6px;overflow:hidden}
-.held-card{position:relative;overflow:hidden;width:128px;aspect-ratio:134/254;flex:none;padding:0;border:0;border-radius:47% / 30%;box-shadow:0 16px 25px #090e08a3;background:#ab936a;cursor:zoom-in;transform:rotate(-5deg);transition:transform .18s ease}
-.held-card.magnified{transform:scale(1.21);cursor:zoom-out}.held-card img{position:absolute;max-width:none;max-height:none;pointer-events:none}.deck-count{margin:0!important;color:#f6deb0!important}
-.held-card.silver-card{aspect-ratio:108/190;border-radius:3px;transform:rotate(-3deg)}.held-card.silver-card.magnified{transform:scale(1.22)}
-.suit-tabs,.deck-ranks{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 14px}.suit-tab[aria-pressed=true],.rank-tab[aria-pressed=true]{border-color:var(--gold);color:#211a10;background:var(--gold)}.rank-tab{min-width:31px;padding:6px 8px;font-variant-numeric:tabular-nums}.deck-source{font-size:13px;margin-top:12px!important}
+.zoom-controls button,.detail-tab,.suit-tab{background:#151a14;border:1px solid var(--line);padding:7px 10px;border-radius:4px;font-size:14px}
+.detail-tab:hover,.zoom-controls button:hover,.suit-tab:hover{border-color:var(--gold)}#panel-body .detail-note{font-size:14px;margin:4px 0;color:var(--gold)}
+.deck-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.37fr);gap:14px}
+.deck-mat{position:relative;min-height:310px;border:1px solid #ad8b5d8c;border-radius:6px;overflow:hidden;container-type:inline-size;
+  background:radial-gradient(ellipse at 55% 44%,#58644a 0%,#394c38 52%,#202d23 100%)}
+.deck-mat>img{position:absolute;z-index:14;bottom:0;left:50%;width:min(76%,335px);height:auto;transform:translateX(-50%);pointer-events:none}
+.hand-fan{position:absolute;inset:40px 0 0;--step:clamp(17px,5.2cqi,36px);--card-w:clamp(52px,15cqi,95px)}
+.fan-card{position:absolute;z-index:var(--slot);left:calc(50% + (var(--slot) - 6)*var(--step));top:calc(32px + var(--bend)*6px);
+  width:var(--card-w);aspect-ratio:134/254;transform-origin:50% 88%;transform:translateX(-50%) rotate(var(--angle));transition:transform .18s ease;
+  padding:0;border:0;background:none;text-align:left;touch-action:manipulation}
+.fan-face{position:absolute;inset:0;overflow:hidden;border-radius:46% / 27%;border:1px solid #e1c991a3;background:#a68b63;box-shadow:0 4px 10px #100d0877;pointer-events:none}
+.fan-card img,.held-card img{position:absolute;max-width:none;max-height:none;pointer-events:none}
+.fan-rank{position:absolute;top:16%;left:10%;min-width:18px;padding:2px 3px;color:#fff4d9;background:#302116f0;border-radius:3px;
+  font-size:clamp(10px,2.5cqi,13px);font-weight:700;text-align:center;writing-mode:horizontal-tb;pointer-events:none}
+.fan-card:hover{transform:translate(-50%,-7px) rotate(var(--angle))}
+.fan-card[aria-pressed=true]{transform:translate(-50%,-38px) rotate(var(--angle))}
+.fan-card[aria-pressed=true] .fan-face{border-color:#ffe2a3;box-shadow:0 0 0 2px #deb978,0 9px 18px #21160fc9}
+.fan-card[aria-pressed=true] .fan-rank{background:#f3d197;color:#2c1c11}
+.fan-card:focus-visible{z-index:13}
+.silver-fan .fan-card{aspect-ratio:108/190}.silver-fan .fan-face{border-radius:3px;background:#a9a097}
+.deck-detail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:310px;padding:16px 7px;text-align:center;background:#1b2019;border:1px solid var(--line);border-radius:6px}
+.held-card{position:relative;overflow:hidden;width:clamp(72px,11vw,114px);aspect-ratio:134/254;flex:none;padding:0;border:0;
+  border-radius:46% / 27%;box-shadow:0 12px 20px #090e08a3;background:#ab936a;cursor:zoom-in;transform:rotate(-3deg);transition:transform .18s ease}
+.held-card.magnified{z-index:16;transform:translateY(13px) scale(1.55);cursor:zoom-out}
+.held-card.silver-card{aspect-ratio:108/190;border-radius:3px}
+#panel-body .deck-count{margin:0;color:#f6deb0;font-size:14px;padding-top:4px}#panel-body .deck-note{margin:0;font-size:12px}
+.suit-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.suit-tab[aria-pressed=true]{border-color:var(--gold);color:#211a10;background:var(--gold)}
+.deck-steps{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.deck-steps .quiet{padding:5px 7px;font-size:12px}.deck-source{font-size:12px}
+.deck-exit{justify-content:flex-end}
+.object-preview{height:clamp(250px,52dvh,490px);border:1px solid var(--line);border-radius:5px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 38%,#50483a,#28241d 67%,#1b1915)}
+.object-preview canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.object-preview canvas:active{cursor:grabbing}
+.object-preview.object-image{height:auto;background:none;border:0}#panel-body .object-help{margin:9px 0 0;font-size:13px}
 .character-role{color:var(--gold)!important}.visitor-role{margin-top:16px;padding:12px 15px;border:1px solid var(--line);border-radius:5px;background:#181e17}.visitor-role strong{color:var(--gold)}.visitor-role p{margin:4px 0 0!important}
 .room-people{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:15px}.room-people span{font-size:14px;color:var(--muted)}
 [data-panel=character]{max-width:650px}[data-panel=character] blockquote{font:500 clamp(18px,2.3vw,25px)/1.75 var(--serif);margin:10px 0;padding:4px 0 4px 17px;border-left:2px solid var(--gold)}
 @media(pointer:coarse),(max-width:700px){.bottom-hud #desktop-help{display:none}}
-@media(max-width:700px){.topbar{padding:12px 13px}.room-label,#minimap{top:65px}#minimap{width:94px}.deck-layout{grid-template-columns:1fr;gap:13px}.deck-mat{min-height:235px;padding:9px;gap:7px}.held-card{width:91px}.deck-controls .panel-actions{margin-top:6px}.image-stage{height:min(42dvh,330px)}.art-grid{gap:8px}.room-essay{font-size:21px}}
-@media(prefers-reduced-motion:reduce){.image-stage img,.held-card{animation:none;transition:none}}
+@media(max-width:700px){.topbar{padding:12px 13px}.room-label,#minimap{top:65px}#minimap{width:94px}#camera-controls{top:125px;right:13px}#camera-controls button{font-size:12px;min-height:39px}.image-stage{height:min(42dvh,330px)}.art-grid{gap:8px}.room-essay{font-size:21px}}
+@media(max-width:580px){
+  .deck-layout{grid-template-columns:1fr;gap:8px}.deck-mat{min-height:240px}.deck-detail{min-height:0;display:grid;grid-template-columns:86px 1fr;justify-items:start;text-align:left;padding:10px;gap:5px 9px}
+  .held-card{grid-row:1/5;justify-self:center;width:64px}.held-card.magnified{transform:translate(20px,-35px) scale(2.05)}
+  .hand-fan{top:16px;--card-w:clamp(43px,15cqi,65px);--step:clamp(29px,13.2cqi,55px)}
+  .fan-card{left:calc(50% + var(--mobile-slot)*var(--step));top:calc(14px + var(--mobile-row)*91px);--angle-mobile:calc(var(--mobile-slot)*4deg);transform:translateX(-50%) rotate(var(--angle-mobile))}
+  .fan-card:hover{transform:translate(-50%,-5px) rotate(var(--angle-mobile))}.fan-card[aria-pressed=true]{transform:translate(-50%,-15px) rotate(var(--angle-mobile))}
+  .deck-mat>img{width:min(64%,235px)}.suit-tab{min-height:38px}.fan-rank{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.image-stage img,.held-card,.fan-card{animation:none;transition:none}}
 
 .reading-rail{margin:10px 0 0;padding:0;list-style:none;--rail:#b78c4a;--rail-muted:#bda9827b;--rail-text:var(--ink);--rail-detail:var(--muted)}
 .reading-rail li{position:relative;padding-left:26px}
@@ -156,8 +193,11 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
     <section id="hud" hidden aria-label="参观状态">
       <button id="room-label" class="room-label" aria-label="读本厅导言"><span id="room-stage"></span><strong id="room-name"></strong><small id="room-note"></small></button>
       <button id="minimap" data-open="guide" aria-label="打开展厅平面图"></button>
-      <span id="aim-reticle" hidden aria-hidden="true"></span>
-      <div class="bottom-hud"><div id="desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <button id="look-control" type="button" aria-label="切换自由环视" aria-pressed="false">环视</button></div><div id="nearby" aria-live="polite"></div><button class="next-room" id="next-room">下一站</button></div>
+      <div id="camera-controls" role="group" aria-label="参观视角">
+        <button type="button" data-view="third" aria-pressed="true">第三人称</button>
+        <button type="button" data-view="first" aria-pressed="false">第一人称</button>
+      </div>
+      <div class="bottom-hud"><div id="desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <span>拖动转头 · 点击互动</span></div><div id="nearby" aria-live="polite"></div><button class="next-room" id="next-room">下一站</button></div>
       <div id="touch-tools" aria-label="移动控制"><div class="dpad"><button data-move="w" aria-label="向前">▲</button><button data-move="a" aria-label="向左">◀</button><button data-move="s" aria-label="向后">▼</button><button data-move="d" aria-label="向右">▶</button></div></div>
     </section>
     <dialog id="panel" aria-labelledby="panel-title"><div class="panel-bar"><div><div id="panel-kicker" class="eyebrow"></div><h2 id="panel-title"></h2></div><button id="close-panel" class="icon" aria-label="关闭">×</button></div><div id="panel-body"></div></dialog>
@@ -540,40 +580,62 @@ function action(label,handler,className='quiet'){
 
 function inspectDeck(parent,silver=false){
   const displayedSuits=silver?silverSuits:suits,displayedRanks=silver?silverRanks:ranks;
-  parent.innerHTML='<p class="lead">按花色逐张看牌。点牌面可放大，观察笔触、衣纹和花色图案。</p><div class="deck-layout"><section class="deck-mat" aria-label="手中的纸牌"><button type="button" class="held-card" aria-label="放大当前牌面"><img alt="" draggable="false"></button><p class="deck-count" aria-live="polite"></p></section><div class="deck-controls"><div class="suit-tabs" aria-label="花色"></div><div class="deck-ranks" aria-label="选择单张纸牌"></div><p class="deck-note"></p><div class="panel-actions"></div><p class="deck-source"><a href="https://www.metmuseum.org/art/collection/search/475513" target="_blank" rel="noopener">大都会艺术博物馆馆藏页</a></p></div></div>';
-  const card=parent.querySelector('.held-card'),image=card.querySelector('img'),counter=parent.querySelector('.deck-count');
-  const suitTabs=parent.querySelector('.suit-tabs'),rankGrid=parent.querySelector('.deck-ranks'),note=parent.querySelector('.deck-note');
-  if(silver){
-    card.classList.add('silver-card');
-    parent.querySelector('.lead').textContent='按花色逐张查看 52 张银鎏金纸牌。点牌面可放大，观察银面上的刻线与鎏金部位。';
-    parent.querySelector('.deck-source a').href='https://www.metmuseum.org/art/collection/search/922591';
-  }
-  let selected=0,zoomed=false;
-  image.addEventListener('error',()=>{counter.textContent='馆藏牌面图像未能加载。';});
-  function choose(number){
-    selected=(number+52)%52;zoomed=false;render();
-  }
+  parent.innerHTML=`<p class="lead">点手里的一张牌，把它抽高。再点放大的牌面看细节。</p>
+    <div class="suit-tabs" role="group" aria-label="选择花色"></div>
+    <div class="deck-layout">
+      <section class="deck-mat" aria-label="手中的纸牌"><div class="hand-fan${silver?' silver-fan':''}" role="group" aria-label="选择手中的纸牌"></div></section>
+      <section class="deck-detail" aria-label="选中的纸牌">
+        <button type="button" class="held-card${silver?' silver-card':''}" aria-label="放大当前牌面"><img alt="" draggable="false"></button>
+        <p class="deck-count" aria-live="polite"></p><p class="deck-note"></p>
+        <div class="deck-steps"></div>
+        <a class="deck-source" href="https://www.metmuseum.org/art/collection/search/${silver?922591:475513}" target="_blank" rel="noopener">馆藏原页</a>
+      </section>
+    </div>`;
+  const layout=parent.querySelector('.deck-layout'),fan=parent.querySelector('.hand-fan');
+  const card=parent.querySelector('.held-card'),image=card.querySelector('img');
+  const counter=parent.querySelector('.deck-count'),note=parent.querySelector('.deck-note');
+  let selected=0,zoomed=false,lastRow=-1;
+  function choose(number){selected=(number+52)%52;zoomed=false;render();}
   const suitButtons=displayedSuits.map((suit,i)=>action(suit,()=>choose(i*13+selected%13),'suit-tab'));
-  const rankButtons=displayedRanks.map((rank,i)=>action(rank,()=>choose(Math.floor(selected/13)*13+i),'rank-tab'));
-  suitTabs.append(...suitButtons);rankGrid.append(...rankButtons);
-  const previous=action('上一张',()=>choose(selected-1)),next=action('下一张',()=>choose(selected+1),'gold');
-  parent.querySelector('.panel-actions').append(previous,next);
+  parent.querySelector('.suit-tabs').append(...suitButtons);
+  const hand=displayedRanks.map((rank,i)=>{
+    const tile=action('',()=>choose(Math.floor(selected/13)*13+i),'fan-card');
+    const face=document.createElement('span'),picture=document.createElement('img');
+    face.className='fan-face';picture.alt='';picture.draggable=false;face.append(picture);
+    const label=document.createElement('span');label.className='fan-rank';label.textContent=rank;
+    tile.style.setProperty('--slot',i);tile.style.setProperty('--bend',Math.abs(i-6));tile.style.setProperty('--angle',`${(i-6)*5}deg`);
+    tile.style.setProperty('--mobile-slot',i<7?i-3:i-9.5);tile.style.setProperty('--mobile-row',i<7?0:1);
+    tile.append(face,label);fan.append(tile);
+    return {tile,picture};
+  });
+  parent.querySelector('.deck-steps').append(action('上一张',()=>choose(selected-1)),action('下一张',()=>choose(selected+1)));
+  function setFace(target,row,column){
+    const {source,x,y,w,h,atlasW,atlasH}=originalCard(silver,row,column);
+    if(target.getAttribute('src')!==source)target.src=source;
+    target.style.width=`${atlasW/w*100}%`;target.style.height=`${atlasH/h*100}%`;
+    target.style.left=`${-(x-w/2)/w*100}%`;target.style.top=`${-(y-h/2)/h*100}%`;
+  }
   function render(){
     const row=Math.floor(selected/13),column=selected%13,rank=displayedRanks[column],suit=displayedSuits[row];
-    const {source,x,y,w,h,atlasW,atlasH}=originalCard(silver,row,column);
-    if(image.getAttribute('src')!==source)image.src=source;
-    image.style.width=`${atlasW/w*100}%`;image.style.height=`${atlasH/h*100}%`;
-    image.style.left=`${-(x-w/2)/w*100}%`;image.style.top=`${-(y-h/2)/h*100}%`;
+    setFace(image,row,column);
     image.alt=`${suit}${rank}，${silver?'1616 年银鎏金纸牌':'15 世纪手绘纸牌'}原图`;
     card.classList.toggle('magnified',zoomed);card.setAttribute('aria-pressed',String(zoomed));
+    card.setAttribute('aria-label',zoomed?'缩小牌面':'放大牌面');
     counter.textContent=`${suit} · ${rank}　${selected+1} / 52`;
     suitButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===row)));
-    rankButtons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===column));b.setAttribute('aria-label',`${suit}${displayedRanks[i]}`);});
-    note.textContent=(silver?column>=10:column<3)?'人物牌里能看见服装和手持器物。换一种花色，对比人物的衣着与动作。':`找找牌上的${suit}。这张牌的点数由图案出现的次数表示。`;
+    hand.forEach(({tile,picture},i)=>{
+      tile.setAttribute('aria-pressed',String(i===column));tile.setAttribute('aria-label',`${suit}${displayedRanks[i]}`);
+      tile.tabIndex=i===column?0:-1;
+      if(row!==lastRow)setFace(picture,row,i);
+    });
+    lastRow=row;
+    note.textContent=(silver?column>=10:column<3)?'对比人物的衣着和手持器物。':`数一数牌上的${suit}图案。`;
   }
   card.addEventListener('click',()=>{zoomed=!zoomed;render();});
-  parent.querySelector('.deck-layout').addEventListener('keydown',event=>{
-    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();choose(selected+(event.key==='ArrowLeft'?-1:1));}
+  layout.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+    event.preventDefault();choose(selected+(event.key==='ArrowLeft'?-1:1));
+    if(fan.contains(event.target))hand[selected%13].tile.focus();
   });
   render();
 }
@@ -622,7 +684,7 @@ const T=Three; const {rooms,outfits,exhibits,exhibitPreview,characters,closingTe
 const woodColors = [0x5f3823,0x3b2116,0x9a632e];
 const v = (x,y,z) => new T.Vector3(x,y,z);
 const boxGeo = new T.BoxGeometry(1,1,1);
-const sphereGeo = new T.SphereGeometry(1,15,10);
+const sphereGeo = new T.SphereGeometry(1,24,16);
 const palette = new Map();
 const canvas = (w,h) => Object.assign(document.createElement('canvas'),{width:w,height:h});
 
@@ -677,6 +739,19 @@ function furnitureGrain() {
   }
   return texture(c);
 }
+function surfaceGrain(kind){
+  const c=canvas(256,256),ctx=c.getContext('2d'),random=seeded(37);
+  ctx.fillStyle=kind==='cloth'?'#e3dfd9':'#eae6dd';ctx.fillRect(0,0,c.width,c.height);
+  if(kind==='cloth'){
+    for(let y=0;y<256;y+=3){ctx.fillStyle='#ffffff28';ctx.fillRect(0,y,256,1);}
+    for(let x=0;x<256;x+=3){ctx.fillStyle='#62564819';ctx.fillRect(x,0,1,256);}
+  }
+  for(let i=0;i<7000;i++){
+    ctx.fillStyle=random()<.5?'#80776a17':'#ffffff26';
+    ctx.fillRect(random()*256,random()*256,kind==='cloth'?2:1+random()*4,1+random()*2);
+  }
+  return texture(c,kind==='cloth'?2:1);
+}
 function wovenTexture(main, border, detail) {
   const c=canvas(512,400),q=c.getContext('2d'),r=seeded(152);
   q.fillStyle=main;q.fillRect(0,0,512,400);
@@ -717,18 +792,27 @@ function inscription(lines,w,h) {
 }
 function plane(g,x,y,z,w,h,m) {return shape(g,new T.PlaneGeometry(1,1),m,x,y,z,w,h,1);}
 function rug(g,x,z,w,d,map) {const o=plane(g,x,.014,z,w,d,new T.MeshStandardMaterial({map,roughness:1}));o.rotation.x=-Math.PI/2;return o;}
+const shadeCanvas=canvas(96,96),shadeContext=shadeCanvas.getContext('2d');
+const shadeFalloff=shadeContext.createRadialGradient(48,48,3,48,48,48);
+shadeFalloff.addColorStop(0,'#160e0bc0');shadeFalloff.addColorStop(.55,'#160e0b83');shadeFalloff.addColorStop(1,'#160e0b00');
+shadeContext.fillStyle=shadeFalloff;shadeContext.fillRect(0,0,96,96);
+const shadeMaterial=new T.MeshBasicMaterial({map:texture(shadeCanvas),transparent:true,depthWrite:false,opacity:.70});
 function shadow(g,x,z,w,d) {
-  const o=shape(g,new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x150f08,opacity:.18,transparent:true,depthWrite:false}),x,.024,z,w,d,1);
-  o.rotation.x=-Math.PI/2;
+  const o=plane(g,x,.024,z,w*2,d*2,shadeMaterial);
+  o.rotation.x=-Math.PI/2;o.userData.groundShadow=true;
 }
 
-const grain=furnitureGrain();
-const gold=matte(0xb9995b,.38,.38),trim=matte(0x624125);
-const darkWood=new T.MeshStandardMaterial({color:woodColors[1],map:grain,roughness:.55});
-const warmWood=new T.MeshStandardMaterial({color:woodColors[0],map:grain,roughness:.43});
-const woodEdge=new T.MeshStandardMaterial({color:woodColors[2],map:grain,roughness:.46});
-const cream=matte(0xd5c4a0), velvet=matte(0x3f5648), red=matte(0x652e36);
-const lampMaterial=new T.MeshBasicMaterial({color:0xffdb98});
+const grain=furnitureGrain(),plasterGrain=surfaceGrain('plaster'),clothGrain=surfaceGrain('cloth');
+const gold=matte(0xb9995b,.34,.43),trim=matte(0x624125);
+const wood=color=>new T.MeshPhysicalMaterial({color,map:grain,bumpMap:grain,bumpScale:.012,roughness:.46,clearcoat:.24,clearcoatRoughness:.42});
+const [warmWood,darkWood,woodEdge]=woodColors.map(wood);
+const textiles=new Map();
+function textile(color){
+  if(!textiles.has(color))textiles.set(color,new T.MeshStandardMaterial({color,map:clothGrain,bumpMap:clothGrain,bumpScale:.007,roughness:.93}));
+  return textiles.get(color);
+}
+const cream=matte(0xd5c4a0),velvet=textile(0x3f5648),red=textile(0x652e36);
+const lampMaterial=new T.MeshBasicMaterial({color:0xffd59a});
 const photoLoader=new T.TextureLoader();
 const photos=new Map();
 
@@ -736,14 +820,14 @@ function loadPhoto(url){
   if(!photos.has(url))photos.set(url,new Promise(resolve=>photoLoader.load(url,m=>{m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;resolve(m);},undefined,()=>resolve(null))));
   return photos.get(url);
 }
-function photo(g,id,x,y,z,width,height) {
+function photo(g,id,x,y,z,width,height,onLoad=()=>{}) {
   const panel=plane(g,x,y,z,width,height,new T.MeshStandardMaterial({color:0xe1d1ad,roughness:.86,emissive:0x5a4d36,emissiveIntensity:.24}));
   const fit=map=>{
     const ratio=map.image.width/map.image.height;
     panel.scale.x=Math.min(width,height*ratio);panel.scale.y=Math.min(height,width/ratio);
     panel.material.map=map;panel.material.color.set(0xffffff);panel.material.needsUpdate=true;
   };
-  loadPhoto(exhibitPreview(id)).then(m=>{if(m)fit(m);});
+  loadPhoto(exhibitPreview(id)).then(m=>{if(m)fit(m);onLoad();});
   return panel;
 }
 function panelSign(g,x,y,z,yaw,w,h,lines) {
@@ -832,25 +916,41 @@ function galleryCase(g,id,x,z,yaw,w=.95,d=.76) {
   return p;
 }
 function curvedLeg(g,x,z,h,m,mirror=1) {
-  const curve=new T.CatmullRomCurve3([v(x,.04,z),v(x-mirror*.034,.19,z),v(x+mirror*.055,h*.80,z),v(x,h,z)]);
-  shape(g,new T.TubeGeometry(curve,8,.037,7,false),m,0,0,0,1,1,1);
-  orb(g,x,.047,z,.067,.032,.05,m);
+  const curve=new T.CatmullRomCurve3([v(x,.045,z),v(x-mirror*.029,h*.25,z),v(x+mirror*.054,h*.76,z),v(x,h,z)]);
+  const geometry=new T.TubeGeometry(curve,12,.038,10,false),positions=geometry.attributes.position;
+  for(let ring=0;ring<=12;ring++){
+    const t=ring/12,center=curve.getPointAt(t),radius=.50+t*.64+Math.sin(t*Math.PI*2-.7)*-.14;
+    for(let side=0;side<=10;side++){
+      const i=ring*11+side;
+      positions.setXYZ(i,center.x+(positions.getX(i)-center.x)*radius,positions.getY(i),center.z+(positions.getZ(i)-center.z)*radius);
+    }
+  }
+  geometry.computeVertexNormals();shape(g,geometry,m,0,0,0,1,1,1);
+  orb(g,x,.043,z,.045,.028,.043,m);
 }
 function chair(g,x,z,yaw,{wide=false,royal=false}={}) {
-  const p=group(g,x,0,z,yaw),w=wide?1.68:royal?.70:.57,d=royal?.58:.53,m=royal?gold:warmWood,seat=royal?matte(0xa77575):wide?red:velvet;
+  const p=group(g,x,0,z,yaw),w=wide?1.68:royal?.70:.57,d=royal?.58:.53,m=royal?gold:warmWood,seat=royal?textile(0xa77575):wide?red:velvet;
   shadow(p,0,0,w*.64,d*.66);
   for(const sx of [-1,1])for(const sz of [-1,1])curvedLeg(p,sx*w*.40,sz*d*.40,.47,m,sx);
-  box(p,0,.46,0,w,.09,d,m);orb(p,0,.52,0,w*.51,.063,d*.51,seat);
+  box(p,0,.46,0,w,.073,d,m);orb(p,0,.52,0,w*.51,.057,d*.51,seat);
+  box(p,0,.484,d*.49,w*.92,.015,.017,royal?gold:woodEdge);
   for(const sx of [-1,1]){
     box(p,sx*w*.45,.77,-d*.43,.055,.63,.055,m);
-    if(royal||wide){box(p,sx*w*.45,.68,.03,.064,.064,d*.83,m);box(p,sx*w*.45,.60,d*.26,.047,.20,.046,m);}
+    if(royal||wide){
+      const armCurve=new T.CatmullRomCurve3([v(sx*w*.44,.72,-d*.39),v(sx*w*.49,.695,-.02),v(sx*w*.45,.67,d*.31)]);
+      shape(p,new T.TubeGeometry(armCurve,10,.027,8,false),m,0,0,0,1,1,1);
+      box(p,sx*w*.45,.59,d*.24,.042,.19,.042,m);
+      if(royal)orb(p,sx*w*.48,.703,-.025,.034,.023,.144,seat);
+    }
   }
-  box(p,0,.94,-d*.46,w,.075,.064,m);
-  if(wide||royal){orb(p,0,.76,-d*.43,w*.45,.195,.047,seat);orb(p,0,.96,-d*.43,w*.43,.07,.038,m);}
+  const crest=new T.CatmullRomCurve3([v(-w*.48,.91,-d*.46),v(-w*.28,.961,-d*.48),v(0,1.018,-d*.49),v(w*.28,.961,-d*.48),v(w*.48,.91,-d*.46)]);
+  shape(p,new T.TubeGeometry(crest,18,.029,9,false),m,0,0,0,1,1,1);
+  if(wide||royal){orb(p,0,.765,-d*.43,w*.46,.205,.045,m);orb(p,0,.775,-d*.40,w*.43,.183,.044,seat);}
   else {
     for(const sx of [-1,1]){const splat=box(p,sx*.073,.77,-d*.43,.045,.37,.04,m);splat.rotation.z=sx*.20;}
-    orb(p,0,.95,-d*.43,.26,.07,.038,m);
+    orb(p,0,.958,-d*.45,w*.32,.041,.035,m);
   }
+  return p;
 }
 function cardTable(g,x,z,yaw,{game=false,dual=false}={}) {
   const p=group(g,x,0,z,yaw),w=game?1.65:dual?.91:.96,d=game?1.04:dual?.86:.96;
@@ -863,7 +963,7 @@ function cardTable(g,x,z,yaw,{game=false,dual=false}={}) {
     box(p,0,.683,side*d*.475,w*.94,.023,.026,woodEdge);
     box(p,side*w*.475,.683,0,.024,.023,d*.94,woodEdge);
   }
-  box(p,0,.763,0,w-.14,.019,d-.14,matte(0x325143));
+  box(p,0,.763,0,w-.14,.019,d-.14,textile(0x325143));
   if(dual){
     const leaf=group(p,0,.776,-d/2);
     box(leaf,0,0,d/2,w,.037,d,darkWood);
@@ -905,10 +1005,18 @@ function sconce(g,x,z,yaw,y=2.15) {
 }
 function chandelier(g,x,z) {
   const p=group(g,x,2.72,z);
-  cone(p,0,.28,0,.022,.026,.55,gold);orb(p,0,-.04,0,.13,.10,.13,gold);
+  cone(p,0,.54,0,.35,.29,.038,cream);
+  for(let i=0;i<6;i++){
+    const link=shape(p,new T.TorusGeometry(.028,.005,7,16),gold,0,.10+i*.073,0,1,1.4,1);
+    link.rotation.y=i*Math.PI/2;
+  }
+  orb(p,0,-.04,0,.112,.13,.112,gold);
+  cone(p,0,-.163,0,.037,.012,.057,gold);
   for(let i=0;i<6;i++){
     const limb=group(p,0,0,0,i*Math.PI/3);
-    box(limb,0,-.055,.18,.037,.036,.37,gold);candle(limb,0,-.03,.36,.13);
+    const curve=new T.CatmullRomCurve3([v(0,-.036,.059),v(0,-.139,.18),v(0,-.126,.31),v(0,-.031,.398)]);
+    shape(limb,new T.TubeGeometry(curve,12,.014,8,false),gold,0,0,0,1,1,1);
+    candle(limb,0,-.03,.40,.13);
   }
 }
 function hearth(g,x,z,yaw) {
@@ -935,12 +1043,14 @@ function hearth(g,x,z,yaw) {
 function wall(g,colliders,room,side,open) {
   const {x,z,accent}=room;
   const {dx,dz,yaw,length}=wallSides[side],wx=x+dx,wz=z+dz,p=group(g,wx,0,wz,yaw);
-  const plaster=matte(room.wall),panel=matte(new T.Color(room.wall).multiplyScalar(.64).getHex()),molding=matte(accent);
+  const plaster=new T.MeshStandardMaterial({color:room.wall,map:plasterGrain,bumpMap:plasterGrain,bumpScale:.026,roughness:.94});
+  const panel=matte(new T.Color(room.wall).multiplyScalar(.64).getHex()),molding=matte(accent);
   function run(mid,w){
     // Each room supplies its own inward face. Shared walls must not extend
     // into the neighboring room and hide that room's lettering or frames.
     plane(p,mid,1.65,.001,w,3.3,plaster);box(p,mid,.45,.017,w,.87,.048,panel);
     box(p,mid,.08,.049,w,.12,.046,trim);box(p,mid,.9,.06,w,.051,.052,molding);box(p,mid,3.11,.063,w,.09,.09,trim);box(p,mid,3.18,.069,w,.036,.086,molding);
+    box(p,mid,.872,.064,w,.019,.054,trim);box(p,mid,3.072,.065,w,.027,.069,molding);
     const panes=Math.max(1,Math.round(w/1.32));
     for(let i=0;i<panes;i++){
       const cx=mid-w/2+w*(i+.5)/panes,pw=w/panes-.13;
@@ -965,13 +1075,14 @@ function wall(g,colliders,room,side,open) {
 }
 
 function buildAvatar(holder,outfit) {
-  const p=group(holder),coat=matte(outfit.coat),ornament=matte(outfit.trim,.58,.22),shirt=matte(outfit.shirt),skin=matte(outfit.skin),hair=matte(outfit.hair),boot=matte(0x2d261e);
+  const p=group(holder),coat=textile(outfit.coat),ornament=matte(outfit.trim,.58,.22),shirt=textile(outfit.shirt),skin=matte(outfit.skin,.76),hair=matte(outfit.hair),boot=matte(0x2d261e,.52);
   orb(p,0,1.16,0,.232,.302,.139,coat);
   cone(p,0,1.01,0,.18,.25,.38,coat,16).scale.z=.64;
   box(p,0,1.13,.132,.068,.32,.029,shirt);
   for(const sx of [-1,1]){
     const lapel=box(p,sx*.063,1.27,.132,.048,.22,.036,ornament);lapel.rotation.z=-sx*.21;
     for(let i=0;i<5;i++)orb(p,sx*.073,1.25-i*.064,.156,.012,.012,.009,ornament);
+    box(p,sx*.121,1.019,.126,.075,.009,.023,ornament).rotation.z=sx*.12;
   }
   const legs=[], shins=[], arms=[];
   for(const sx of [-1,1]){
@@ -1001,14 +1112,16 @@ function buildAvatar(holder,outfit) {
   }
   if(outfit.apron){const apron=box(p,0,.75,.152,.242,.42,.025,ornament);apron.rotation.x=-.11;box(p,0,.97,.151,.37,.034,.028,ornament);}
   cone(p,0,1.40,0,.064,.077,.114,skin);orb(p,0,1.56,0,.106,.14,.097,skin);
-  orb(p,0,1.61,-.026,.116,.119,.103,hair);orb(p,0,1.546,.093,.024,.032,.024,skin);
-  orb(p,0,1.507,.089,.027,.006,.013,matte(0x744538));
+  orb(p,0,1.62,-.029,.109,.108,.104,hair);orb(p,0,1.549,.093,.019,.031,.028,skin);
+  orb(p,0,1.505,.085,.025,.005,.012,matte(new T.Color(outfit.skin).multiplyScalar(.61).getHex()));
   for(const sx of [-1,1]){
     orb(p,sx*.103,1.548,0,.021,.036,.021,skin);
-    orb(p,sx*.042,1.571,.086,.019,.010,.010,shirt);
-    orb(p,sx*.040,1.571,.095,.008,.008,.007,boot);
+    orb(p,sx*.041,1.571,.084,.016,.007,.008,cream);
+    orb(p,sx*.040,1.571,.092,.006,.006,.004,boot);
+    orb(p,sx*.047,1.537,.075,.037,.024,.021,skin);
     const brow=orb(p,sx*.041,1.595,.085,.021,.005,.008,hair);brow.rotation.z=sx*.12;
     orb(p,sx*.091,1.591,.021,.026,.067,.04,hair);
+    for(let i=0;i<3;i++)orb(p,sx*(.094-i*.002),1.598-i*.018,-.01,.022,.015,.031,hair);
   }
   if(outfit.hat==='bonnet'){
     orb(p,0,1.662,0,.123,.076,.126,shirt);orb(p,0,1.635,.031,.144,.025,.132,ornament);
@@ -1060,8 +1173,9 @@ function createMuseum(container,onState,onPick=()=>{}) {
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.30;
   container.append(renderer.domElement);
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.055,43),architecture=group(scene),people=group(scene);
-  scene.add(new T.HemisphereLight(0xf8e8d0,0x927b60,1.64));
-  const front=new T.DirectionalLight(0xffe5c1,.58);front.position.set(4,7,4);scene.add(front);
+  scene.add(new T.HemisphereLight(0xffefdc,0xb49b82,1.4));
+  const front=new T.DirectionalLight(0xffebd3,1.08);front.position.set(4,7,4);scene.add(front);
+  const bounce=new T.DirectionalLight(0xe1e9f4,.33);bounce.position.set(-4,2,-5);scene.add(bounce);
   const floors={oak:new T.MeshStandardMaterial({map:floorTexture(false),roughness:.68}),dark:new T.MeshStandardMaterial({map:floorTexture(true),roughness:.72})};
   const rugs={rust:wovenTexture('#572d27','#bf9860','#a9614a'),green:wovenTexture('#2c4239','#a98c5e','#768572'),plum:wovenTexture('#3c2a37','#b29167','#8f5b59')};
   const colliders=[],spots=[],cast=[];
@@ -1077,10 +1191,10 @@ function createMuseum(container,onState,onPick=()=>{}) {
   rooms.forEach((r,index)=>{
     const {x,z}=r;
     box(architecture,x,-.045,z,8,.09,6,floors[r.floor]);
-    box(architecture,x,3.31,z,8,.10,6,matte(0x817763));
+    box(architecture,x,3.31,z,8,.10,6,matte(0xa5957e));
     for(const side of ['north','south','east','west'])wall(architecture,colliders,r,side,side in doors[index]?{from:index,to:doors[index][side]}:null);
     chandelier(architecture,x,z);
-    const light=new T.PointLight(index===2?0xffddad:0xffc98a,[21,34,15,22,13,23][index],6.7,2);light.position.set(x,2.62,z+.40);scene.add(light);
+    const light=new T.PointLight(index===2?0xffe7c8:0xffd6a0,[18,25,18,20,16,22][index],6.7,2);light.position.set(x,2.55,z+.40);scene.add(light);
     if(index!==2)rug(architecture,x,z,5.0,3.4,index===1?rugs.rust:index===4?rugs.plum:rugs.green);
   });
 
@@ -1191,13 +1305,12 @@ function createMuseum(container,onState,onPick=()=>{}) {
     spot(person.room,'npc',id,person.x+Math.sin(person.yaw+side)*.65,person.z+Math.cos(person.yaw+side)*.65,person.name,[person.x,person.seated?.96:1.25,person.z,.37]);
   });
 
-  let active=false,avatar=null,yaw=0,pitch=.24,room=0,near=null,paused=false,focusTime=performance.now(),zoom=2.75,walk=0;
-  let seated=null,tableOpen=false,yawGoal=0,pitchGoal=.24,softOrbit=false,lockPending=false;
+  let active=false,avatar=null,yaw=0,pitch=.15,room=0,near=null,paused=false,focusTime=performance.now(),zoom=2.55,walk=0;
+  let seated=null,tableOpen=false,yawGoal=0,pitchGoal=.15,view='third';
   const pos=v(0,0,0),keys=new Set(),visited=new Set([0]);
   const blocked=(x,z,margin)=>colliders.some(c=>Math.abs(c.x-x)<c.w+margin&&Math.abs(c.z-z)<c.d+margin);
   const pickRoom=()=>rooms.findIndex(r=>Math.abs(r.x-pos.x)<4.003&&Math.abs(r.z-pos.z)<3.003);
-  function locked(){return document.pointerLockElement===surface;}
-  function state(){onState({room,near,visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,lookLocked:locked(),softOrbit});}
+  function state(){onState({room,near,visited:new Set(visited),x:pos.x,z:pos.z,seated:Boolean(seated),tableOpen,view});}
   function outfit(index){
     const facing=avatar?.mesh.rotation.y??yaw+Math.PI;
     if(avatar)people.remove(avatar.mesh);
@@ -1206,7 +1319,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
   }
   function jump(index){
     seated=null;
-    const [x,z,angle]=spawn[index];pos.set(x,0,z);yaw=yawGoal=angle;pitch=pitchGoal=.24;room=index;near=null;visited.add(index);keys.clear();
+    const [x,z,angle]=spawn[index];pos.set(x,0,z);yaw=yawGoal=angle;pitch=pitchGoal=view==='first'?0:.15;room=index;near=null;visited.add(index);keys.clear();
     if(avatar){avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=yaw+Math.PI;}
     if(avatar)seatedPose(avatar,false);
     cameraPosition(true);state();
@@ -1217,7 +1330,7 @@ function createMuseum(container,onState,onPick=()=>{}) {
     if(!seat)return false;
     const {x,z,yaw:angle,exit:[exitX,exitZ]}=seat;
     if(room!==seat.room)jump(seat.room);
-    seated={exitX,exitZ};keys.clear();pos.set(x,0,z);yaw=yawGoal=angle-Math.PI;pitch=pitchGoal=.12;
+    seated={exitX,exitZ};keys.clear();pos.set(x,0,z);yaw=yawGoal=angle-Math.PI;pitch=pitchGoal=.25;
     avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=angle;seatedPose(avatar,true);
     cameraPosition(true);state();return true;
   }
@@ -1228,34 +1341,37 @@ function createMuseum(container,onState,onPick=()=>{}) {
   }
   function cameraPosition(immediate=false){
     const dx=Math.sin(yaw),dz=Math.cos(yaw);
-    if(seated){
+    if(view==='first'){
       avatar.mesh.visible=false;
-      camera.position.set(pos.x,1.26,pos.z);
-      lookAt.set(pos.x-dx*1.35,1.26-Math.tan(pitch+.15)*1.35,pos.z-dz*1.35);
+      const height=seated?1.26:1.58;
+      camera.position.set(pos.x,height,pos.z);
+      lookAt.set(pos.x-dx*Math.cos(pitch),height-Math.sin(pitch),pos.z-dz*Math.cos(pitch));
       camera.lookAt(lookAt);
       return;
     }
-    let distance=zoom;
-    const roomBounds=rooms[room];
+    let distance=seated?Math.min(zoom,2):zoom;
+    const eyeHeight=seated?1.28:1.52;
+    const pivot=seated?1.04:1.21;
+    const rise=.24+Math.sin(pitch);
     for(let step=.25;step<=distance;step+=.13){
       const x=pos.x+dx*step,z=pos.z+dz*step;
-      if(Math.abs(x-roomBounds.x)>3.82||Math.abs(z-roomBounds.z)>2.82||colliders.some(c=>c.wall&&Math.abs(c.x-x)<c.w+.11&&Math.abs(c.z-z)<c.d+.11)){
+      if(colliders.some(c=>c.wall&&Math.abs(c.x-x)<c.w+.14&&Math.abs(c.z-z)<c.d+.14)){
         distance=Math.max(.16,step-.13);break;
       }
     }
-    const eyeHeight=1.63;
-    viewFrom.set(pos.x+dx*distance,Math.max(eyeHeight-.07,eyeHeight+Math.sin(pitch)*distance),pos.z+dz*distance);
-    if(immediate||camera.position.distanceTo(viewFrom)>.95)camera.position.copy(viewFrom);else camera.position.lerp(viewFrom,.22);
-    if(avatar)avatar.mesh.visible=distance>.70;
-    lookAt.set(pos.x-dx*.80,1.25-Math.sin(pitch)*.53,pos.z-dz*.80);camera.lookAt(lookAt);
+    viewFrom.set(pos.x+dx*distance,T.MathUtils.clamp(eyeHeight+rise*distance,eyeHeight-.27,2.92),pos.z+dz*distance);
+    if(immediate||distance<(seated?Math.min(zoom,2):zoom)||camera.position.distanceTo(viewFrom)>.95)camera.position.copy(viewFrom);
+    else camera.position.lerp(viewFrom,.26);
+    avatar.mesh.visible=distance>.62;
+    lookAt.set(pos.x-dx*.82,pivot-Math.sin(pitch)*.62,pos.z-dz*.82);camera.lookAt(lookAt);
   }
   function resize(){const w=container.clientWidth,h=container.clientHeight;camera.aspect=w/Math.max(h,1);camera.fov=w<h?72:60;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
   window.addEventListener('resize',resize);resize();
   const surface=renderer.domElement,ray=new T.Raycaster(),screen=new T.Vector2(),hit=new T.Vector3();let pointer=null;
   function pick(e){
     const bounds=surface.getBoundingClientRect();
-    if(locked())screen.set(0,0);
-    else screen.set((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2);
+    if(!bounds.width||!bounds.height)return null;
+    screen.set((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2);
     ray.setFromCamera(screen,camera);
     let selected=null,closest=Infinity;
     for(const marker of spots){
@@ -1267,52 +1383,57 @@ function createMuseum(container,onState,onPick=()=>{}) {
     return selected;
   }
   function aim(dx,dy){
-    yawGoal-=T.MathUtils.clamp(dx,-52,52)*.0042;
-    pitchGoal=T.MathUtils.clamp(pitchGoal+T.MathUtils.clamp(dy,-42,42)*.0031,-.16,.55);
-  }
-  function releaseLook(){
-    lockPending=false;
-    if(locked())document.exitPointerLock?.();
-    if(softOrbit){softOrbit=false;state();}
+    yawGoal-=dx*.005;
+    pitchGoal=T.MathUtils.clamp(pitchGoal-dy*.004,view==='first'?-.98:-.58,view==='first'?1.13:.75);
   }
   function centerView(){
     if(!avatar)return;
     const target=avatar.mesh.rotation.y-Math.PI;
-    yawGoal=yaw+Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));pitchGoal=.24;
+    yawGoal=yaw+Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));pitchGoal=seated?.25:view==='first'?0:.15;
   }
-  function toggleLook(){
-    if(!active||paused)return false;
-    if(locked()||softOrbit||lockPending){releaseLook();return true;}
-    lockPending=true;
-    if(typeof surface.requestPointerLock!=='function'){fallbackOrbit();return true;}
-    try{Promise.resolve(surface.requestPointerLock()).catch(fallbackOrbit);}
-    catch{fallbackOrbit();}
-    return true;
+  function setView(mode){
+    if(!active||(mode!=='first'&&mode!=='third')||mode===view)return;
+    view=mode;
+    pitch=pitchGoal=T.MathUtils.clamp(pitchGoal,mode==='first'?-.98:-.58,mode==='first'?1.13:.75);
+    if(mode==='third')zoom=2.55;
+    cameraPosition(true);state();
   }
-  function fallbackOrbit(){if(lockPending){lockPending=false;softOrbit=true;state();}}
-  document.addEventListener('pointerlockerror',fallbackOrbit);
-  document.addEventListener('pointerlockchange',()=>{pointer=null;keys.clear();lockPending=false;if(locked()&&paused)releaseLook();if(active)state();});
-  document.addEventListener('mousemove',event=>{if(active&&!paused&&locked())aim(event.movementX,event.movementY);});
+  function endDrag(){pointer=null;surface.classList?.remove('is-dragging');}
   surface.addEventListener('contextmenu',event=>{if(active)event.preventDefault();});
   surface.addEventListener('pointerdown',e=>{
-    if(!active||paused||(e.button!==0&&e.button!==2))return;
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,turn:e.button===2||e.pointerType!=='mouse',selection:e.button===0?pick(e):null};
-    if(pointer.turn&&!locked())surface.setPointerCapture(e.pointerId);
+    if(!active||paused||pointer||(e.button!==0&&e.button!==2))return;
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,selection:e.button===0?pick(e):null};
+    surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener('pointermove',e=>{
-    if(!active||paused||locked())return;
-    if(pointer?.turn&&pointer.id===e.pointerId){
+    if(!active||paused)return;
+    if(pointer&&pointer.id===e.pointerId){
       const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
-      if(pointer.moved||Math.hypot(dx,dy)>4){aim(dx,dy);pointer.moved=true;pointer.x=e.clientX;pointer.y=e.clientY;}
+      if(pointer.moved||Math.hypot(dx,dy)>5){
+        aim(dx,dy);pointer.moved=true;pointer.x=e.clientX;pointer.y=e.clientY;
+        surface.classList?.add('is-dragging');
+      }
     }else if(e.pointerType==='mouse'){
-      if(softOrbit)aim(e.movementX,e.movementY);
       surface.classList?.toggle('can-pick',Boolean(pick(e)));
     }
   });
-  surface.addEventListener('pointerup',e=>{if(pointer?.selection&&pointer.id===e.pointerId&&!pointer.moved)onPick(pointer.selection);pointer=null;});
-  for(const name of ['pointercancel','lostpointercapture','pointerleave'])surface.addEventListener(name,()=>{pointer=null;});
-  surface.addEventListener('wheel',e=>{if(!active||paused)return;e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*.0025,1.45,3.5);},{passive:false});
-  window.addEventListener('blur',()=>{keys.clear();releaseLook();});
+  surface.addEventListener('pointerup',e=>{
+    if(!pointer||pointer.id!==e.pointerId)return;
+    const selection=!pointer.moved&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<=5&&pointer.selection;
+    endDrag();
+    if(selection)onPick(selection);
+  });
+  for(const name of ['pointercancel','lostpointercapture'])surface.addEventListener(name,e=>{if(pointer?.id===e.pointerId)endDrag();});
+  surface.addEventListener('wheel',e=>{
+    if(!active||paused||e.ctrlKey)return;
+    e.preventDefault();
+    const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?240:1);
+    if(view==='first'){if(delta>0)setView('third');return;}
+    const distance=zoom+delta*.0045;
+    if(distance<1.10)setView('first');
+    else zoom=T.MathUtils.clamp(distance,1.10,3.5);
+  },{passive:false});
+  window.addEventListener('blur',()=>{keys.clear();endDrag();});
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tick(now){
     const dt=Math.min((now-focusTime)/1000,.034);focusTime=now;
@@ -1381,9 +1502,124 @@ function createMuseum(container,onState,onPick=()=>{}) {
   return {
     enter(i){if(!active){active=true;outfit(i);jump(0);}else outfit(i);},jump,outfit,sit,stand,
     toggleTable(){if(!active)return null;if(room!==1)jump(1);tableOpen=!tableOpen;pos.set(5.75,0,1.06);yaw=yawGoal=Math.PI;pitch=pitchGoal=.38;seated=null;avatar.mesh.position.copy(pos);avatar.mesh.rotation.y=0;seatedPose(avatar,false);cameraPosition(true);state();return tableOpen;},
-    toggleLook,centerView,releaseLook,
-    pause(flag){paused=flag;keys.clear();pointer=null;if(paused)releaseLook();},key(name,down){if(down)keys.add(name);else keys.delete(name);}
+    setView,centerView,
+    pause(flag){paused=flag;keys.clear();endDrag();},key(name,down){if(down&&!paused)keys.add(name);else keys.delete(name);}
   };
+}
+
+let objectRenderer;
+function getObjectRenderer(){
+  if(!objectRenderer){
+    objectRenderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+    objectRenderer.setPixelRatio(Math.min(devicePixelRatio,1.55));
+    objectRenderer.toneMapping=T.ACESFilmicToneMapping;
+    objectRenderer.toneMappingExposure=1.38;
+    objectRenderer.setClearColor(0x000000,0);
+  }
+  return objectRenderer;
+}
+function objectLights(scene){
+  scene.add(new T.HemisphereLight(0xfff2e1,0xac8b73,2.05));
+  const light=new T.DirectionalLight(0xffe8cb,2.05);light.position.set(-4,5,6);scene.add(light);
+}
+function grip(holder,outfit,side){
+  const wrist=group(holder,side*.49,-.69,.32);
+  wrist.rotation.z=side*.47;wrist.rotation.x=-.47;
+  const hand=matte(outfit.skin,.75),cuff=textile(outfit.shirt),sleeve=textile(outfit.coat);
+  orb(wrist,0,-.275,-.008,.087,.26,.094,sleeve);
+  orb(wrist,0,-.084,0,.082,.046,.087,cuff);
+  orb(wrist,0,.015,0,.059,.103,.039,hand);
+  for(let i=0;i<4;i++){
+    const finger=orb(wrist,(i-1.5)*.025,.102+(i===1||i===2?.013:0),-.017,.015,.068,.017,hand);
+    finger.rotation.x=-.54;
+  }
+  const thumb=orb(wrist,-side*.063,.047,.028,.022,.054,.022,hand);
+  thumb.rotation.z=side*.59;
+}
+
+function mountDeckGrip(container,outfit){
+  try{
+    const render=getObjectRenderer(),scene=new T.Scene(),hands=group(scene),camera=new T.OrthographicCamera(-.88,.88,.27,-.42,.01,10);
+    objectLights(scene);grip(hands,outfit,-1);grip(hands,outfit,1);
+    camera.position.set(0,-.83,3);camera.lookAt(0,-.62,0);
+    render.setSize(440,173,false);render.render(scene,camera);
+    const image=document.createElement('img');image.alt='';image.draggable=false;image.src=render.domElement.toDataURL();
+    container.prepend(image);
+  }catch{return;}
+}
+
+function mountObjectPreview(container,item,outfit){
+  let render;
+  try{render=getObjectRenderer();}catch{return null;}
+  const scene=new T.Scene(),holder=group(scene),object=group(holder),camera=new T.PerspectiveCamera(35,1,.05,12);
+  const surface=render.domElement;
+  let visible=true,pointer=null,scale=1;
+  objectLights(scene);grip(scene,outfit,-1);grip(scene,outfit,1);
+  container.append(surface);surface.tabIndex=0;surface.setAttribute('aria-label','旋转藏品，可用方向键');
+  const on= new AbortController();
+  function draw(){
+    if(!visible)return;
+    const {clientWidth:width,clientHeight:height}=container;
+    if(!width||!height)return;
+    camera.aspect=width/height;camera.updateProjectionMatrix();render.setSize(width,height,false);
+    camera.position.set(0,.08,camera.aspect<1.43?3.39:3.04);camera.lookAt(0,-.03,0);
+    render.render(scene,camera);
+  }
+  const {id}=item;
+  let model;
+  if(id===1||id===4){
+    const table=cardTable(object,0,0,0,{dual:id===4});model=table.mesh;
+    if(table.leaf)table.leaf.rotation.x=-.61;
+  }else if(id===2||id===3||id===5){
+    model=chair(object,0,0,0,{wide:id===3,royal:id===5});
+  }else if(id===11){
+    model=group(object);
+    orb(model,0,-.08,0,.48,.29,.46,red);
+    orb(model,0,.16,0,.24,.12,.23,red);
+    const band=shape(model,new T.TorusGeometry(.198,.031,10,38),gold,0,.167,0,1,1,1);band.rotation.x=Math.PI/2;
+    for(let i=0;i<10;i++){
+      const angle=i*Math.PI/5;
+      orb(model,Math.sin(angle)*.454,-.06,Math.cos(angle)*.436,.035,.064,.036,gold);
+    }
+  }else{
+    model=group(object);
+    const face=photo(model,id,0,0,.024,1.18,1.11,()=>{
+      backing.scale.x=face.scale.x+.034;backing.scale.y=face.scale.y+.034;draw();
+    });
+    const backing=box(model,0,0,0,1.214,1.144,.043,id===12||id===13?warmWood:cream);
+  }
+  for(const child of [...model.children])if(child.userData.groundShadow){child.geometry.dispose();model.remove(child);}
+  const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(v(0,0,0));
+  const target=1.25/Math.max(size.x,size.y,size.z);
+  model.position.sub(bounds.getCenter(v(0,0,0)));
+  object.scale.setScalar(target);
+  function reset(){holder.rotation.set(id<=5?.22:.04,id<=5?-.40:0,0);scale=1;holder.scale.setScalar(scale);draw();}
+  function zoom(direction){scale=T.MathUtils.clamp(scale+direction*.15,.68,1.57);holder.scale.setScalar(scale);draw();}
+  function rotate(dx,dy){
+    holder.rotation.y+=dx*.012;holder.rotation.x=T.MathUtils.clamp(holder.rotation.x+dy*.012,-1.16,1.16);draw();
+  }
+  function listen(name,handler,options={}){surface.addEventListener(name,handler,{...options,signal:on.signal});}
+  listen('pointerdown',event=>{
+    if(event.button!==0||pointer)return;
+    pointer={id:event.pointerId,x:event.clientX,y:event.clientY};surface.setPointerCapture(event.pointerId);
+  });
+  listen('pointermove',event=>{
+    if(pointer?.id!==event.pointerId)return;
+    rotate(event.clientX-pointer.x,event.clientY-pointer.y);pointer.x=event.clientX;pointer.y=event.clientY;
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])listen(type,event=>{if(pointer?.id===event.pointerId)pointer=null;});
+  listen('wheel',event=>{if(!event.ctrlKey){event.preventDefault();zoom(-Math.sign(event.deltaY));}},{passive:false});
+  listen('keydown',event=>{
+    const delta={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]}[event.key];
+    if(delta){event.preventDefault();rotate(...delta);}
+  });
+  const resize=new ResizeObserver(draw);resize.observe(container);reset();
+  return {zoom,reset,dispose(){
+    visible=false;resize.disconnect();on.abort();surface.remove();
+    scene.traverse(node=>{
+      if(node.geometry&&node.geometry!==boxGeo&&node.geometry!==sphereGeo)node.geometry.dispose();
+    });
+  }};
 }
 
 function outfitPreviews(elements){
@@ -1400,7 +1636,7 @@ function outfitPreviews(elements){
   render.dispose();render.forceContextLoss();
 }
 
-return {buildAvatar,guidePlacement,createMuseum,outfitPreviews};
+return {buildAvatar,guidePlacement,createMuseum,mountDeckGrip,mountObjectPreview,outfitPreviews};
 })();
 const {rooms,outfits,exhibits,metLink,periodRoom,routeNotes,characters,closingText,seatConversations,exhibitPreview,loadExhibitImage}=Exhibition;
 const {memoryGame,cassinoGame}=Games;
@@ -1408,7 +1644,7 @@ const {inspectDeck,mountImageInspector}=Inspect;
 
 const $=selector=>document.querySelector(selector);
 const dialog=$('#panel'),body=$('#panel-body'),museum=$('#museum'),seatDialogue=$('#seat-dialogue');
-let world=null,previewOutfits=null,entered=false,role=0,pendingDestination=0,noticeTimer;
+let world=null,previewOutfits=null,previewObject=null,previewGrip=null,closePreview=null,entered=false,role=0,pendingDestination=0,noticeTimer;
 let tour={room:0,near:null,visited:new Set([0]),x:0,z:0};
 const examined=new Set(),played=new Set(),metPeople=new Set();
 
@@ -1433,9 +1669,7 @@ function mapMarkup(compact){
 function update(state){
   tour=state;const r=rooms[tour.room],note=routeNotes[tour.room];
   $('#room-stage').textContent=r.stage;$('#room-name').textContent=r.name;$('#room-note').textContent=note.title;
-  const looking=Boolean(state.lookLocked||state.softOrbit),lookControl=$('#look-control');
-  lookControl.setAttribute('aria-pressed',String(looking));lookControl.textContent=looking?'Esc 退出环视':'V 环视';
-  $('#aim-reticle').hidden=!state.lookLocked;
+  document.querySelectorAll('[data-view]').forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.view===state.view)));
   $('#minimap').innerHTML=mapMarkup(true);
   const next=$('#next-room');next.textContent=tour.room<5?'下一站':'参观总结';next.setAttribute('aria-label',tour.room<5?`前往${rooms[tour.room+1].name}`:'打开参观总结');
   const nearby=$('#nearby');nearby.replaceChildren();
@@ -1445,14 +1679,16 @@ function update(state){
   }else{
     seatDialogue.hidden=true;
     if(tour.near){
-      const interact=button(tour.near.label,()=>activate(tour.near),'interact'),key=document.createElement('kbd');
+      const spot=tour.near,isDeck=spot.type==='art'&&(spot.id===6||spot.id===9);
+      const interact=button(isDeck?'拿起纸牌':spot.label,()=>activate(spot),'interact'),key=document.createElement('kbd');
       key.textContent='E';key.setAttribute('aria-hidden','true');interact.prepend(key);nearby.append(interact);
     }else if(!world){nearby.append(button('查看本厅展项',()=>roomPanel(tour.room),'interact'));}
   }
 }
 async function setupWorld(){
   try{
-    const {createMuseum,outfitPreviews}=World;
+    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=World;
+    previewObject=mountObjectPreview;previewGrip=mountDeckGrip;
     world=createMuseum($('#scene'),update,activate);previewOutfits=outfitPreviews;
     if(entered){world.enter(role);world.jump(tour.room);world.pause(dialog.open);}
     const figures=[...body.querySelectorAll('.role canvas')];if(figures.length)previewOutfits(figures);
@@ -1464,6 +1700,7 @@ async function setupWorld(){
 }
 
 function show(kicker,title,kind){
+  closePreview?.();closePreview=null;
   dialog.dataset.panel=kind;
   $('#panel-kicker').textContent=kicker;$('#panel-title').textContent=title;
   body.replaceChildren();
@@ -1471,7 +1708,7 @@ function show(kicker,title,kind){
   dialog.scrollTop=0;
 }
 function close(){if(dialog.open)dialog.close();}
-dialog.addEventListener('close',()=>world?.pause(false));
+dialog.addEventListener('close',()=>{if(!dialog.open){closePreview?.();closePreview=null;world?.pause(false);}});
 dialog.addEventListener('click',event=>{
   if(event.target!==dialog)return;
   const box=dialog.getBoundingClientRect();
@@ -1482,7 +1719,7 @@ $('#close-panel').addEventListener('click',close);
 function enter(index){
   entered=true;museum.classList.add('entered');$('#hud').hidden=false;
   world?.enter(role);go(index);
-  if(!world)roomPanel(index);else announce(`已穿上${outfits[role].name}服装`);
+  if(!world)roomPanel(index);else announce('拖动转头，点展品互动');
 }
 function go(index){
   if(!entered){pendingDestination=index;wardrobe();return;}
@@ -1541,13 +1778,30 @@ function art(id,back){
   body.innerHTML=`<div class="art-grid"><section class="image-inspector" aria-label="查看馆藏图像"></section><div><p class="lead" lang="en">${item.en}</p><p>${item.story}</p><dl class="meta"><dt>年代</dt><dd>${item.date}</dd><dt>地区</dt><dd>${item.place}</dd><dt>材质</dt><dd>${item.material}</dd><dt>尺寸</dt><dd>${item.size}</dd><dt>馆藏编号</dt><dd>${item.accession}</dd></dl><p><a href="${metLink(item)}" target="_blank" rel="noopener">大都会艺术博物馆馆藏页</a></p><div class="panel-actions"></div></div></div>`;
   mountImageInspector(body.querySelector('.image-inspector'),item);
   const actions=body.querySelector('.panel-actions');
-  if(id===6)actions.append(button('逐张看手绘纸牌',deck,'gold'),button('玩花色配对',memory));
-  if(id===9)actions.append(button('逐张看银鎏金纸牌',silverDeck,'gold'));
+  const pickUp=id===6||id===9?()=>deck(id,()=>art(id,back)):()=>held(item,()=>art(id,back));
+  actions.append(button(id===6||id===9?'拿起整副牌':'拿起观摩',pickUp,'gold'));
+  if(id===6)actions.append(button('玩花色配对',memory));
   if(Object.hasOwn(seatConversations,id))actions.append(button(id===3?'在复制长椅上坐下':'在复制椅上坐下',()=>seat(id),'gold'));
   if(id===4)actions.append(button(tour.tableOpen?'合上复制桌的桌面':'翻开复制桌的桌面',flipTable,'gold'));
   if(id===19)actions.append(button('体验 Cassino',cassino,'gold'));
   if(back)actions.append(button('返回藏品列表',back));
   if(!back||item.room!==tour.room||!entered)actions.append(button(entered&&tour.room===item.room?'继续参观':'前往这个展厅',()=>entered&&tour.room===item.room?close():go(item.room)));
+}
+function held(item,back){
+  show('数字复制品',item.name,'held');
+  body.innerHTML='<section class="object-preview" aria-label="手持藏品"></section><div class="panel-actions"></div>';
+  const target=body.querySelector('.object-preview'),actions=body.querySelector('.panel-actions');
+  const preview=previewObject?.(target,item,outfits[role]);
+  if(preview){
+    closePreview=preview.dispose;
+    const hint=document.createElement('p');hint.className='object-help';hint.textContent='拖动转动藏品，滚轮或下方按钮缩放。';
+    target.after(hint);
+    actions.append(button('拉近',()=>preview.zoom(1)),button('拉远',()=>preview.zoom(-1)),button('复位',preview.reset));
+  }else{
+    target.classList.add('object-image');
+    mountImageInspector(target,item);
+  }
+  actions.append(button('放回藏品',back,'gold'));
 }
 function roomPanel(index){
   const room=rooms[index],note=routeNotes[index],items=exhibits.filter(item=>item.room===index);
@@ -1595,8 +1849,14 @@ function timeline(start=6){
 }
 function memory(){show('第二单元 · 复制牌体验','翻牌辨花色','memory');memoryGame(body,()=>played.add('memory'));}
 function cassino(){show('尾厅 · 单人牌桌','来一局 Cassino','cassino');cassinoGame(body,()=>played.add('cassino'));}
-function deck(){show('第二单元','翻看修道院博物馆纸牌','deck');examined.add(6);inspectDeck(body);}
-function silverDeck(){show('第二单元 · 1616 年银鎏金纸牌','翻看整套银鎏金纸牌','deck');examined.add(9);inspectDeck(body,true);}
+function deck(id=6,back=close){
+  const item=exhibits[id-1];examined.add(id);
+  show('第二单元 · 手持纸牌',item.name,'deck');
+  inspectDeck(body,id===9);
+  previewGrip?.(body.querySelector('.deck-mat'),outfits[role]);
+  const actions=document.createElement('div');actions.className='panel-actions deck-exit';
+  actions.append(button('查看藏品信息',()=>art(id)),button('放回纸牌',back,'gold'));body.append(actions);
+}
 function seat(id){
   const lines=seatConversations[id];
   if(!lines)return;
@@ -1646,7 +1906,7 @@ function character(id){
   body.innerHTML=`<p class="character-role">${person.role}</p><blockquote>${person.voice}</blockquote><section class="visitor-role"><strong>${visitor.name}的观察提示</strong><p>${visitor.lens}</p></section><div class="panel-actions"></div>`;
   const actions=body.querySelector('.panel-actions');
   if(person.room===1)actions.append(button('在侧椅上坐下',()=>seat(2),'gold'));
-  if(person.room===2)actions.append(button('拿起纸牌',deck,'gold'));
+  if(person.room===2)actions.append(button('拿起纸牌',()=>deck(),'gold'));
   if(person.room===3)actions.append(button('看看壁炉旁的人',()=>art(13),'gold'));
   if(person.room===4)actions.append(button('查看《如何拔鹅毛》',()=>art(19),'gold'));
   if(person.room===5)actions.append(button('坐下与亨利对局',()=>{world?.sit(21);cassino();},'gold'));
@@ -1659,12 +1919,15 @@ function summary(){
 }
 function help(){
   show('操作说明','怎样在展厅里逛？','help');
-  body.innerHTML='<ul class="controls-list"><li>电脑用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动，手机用屏幕方向键。</li><li>电脑右键拖动或按 <kbd>V</kbd> 环视，按 <kbd>Esc</kbd> 退出环视。手机滑动屏幕转头。</li><li>点展品查看详情。走近后，也可按 <kbd>E</kbd> 互动。坐下后点「起身」或按空格。</li></ul><p>藏品详情使用馆藏图像。展厅陈设是依据展览大纲搭建的数字场景，人物和对话为参观体验编写。</p><div class="panel-actions"></div>';
+  body.innerHTML='<ul class="controls-list"><li>电脑用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动，手机用屏幕方向键。</li><li>按住鼠标拖动或在屏幕上滑动，就能转头。右上角可切换第一、第三人称，电脑也可以用 <kbd>V</kbd> 切换。</li><li>点击展品或走近后按 <kbd>E</kbd> 互动。坐下后点「起身」或按空格。</li></ul><p>藏品详情使用馆藏图像。展厅陈设是依据展览大纲搭建的数字场景，人物和对话为参观体验编写。</p><div class="panel-actions"></div>';
   body.querySelector('.panel-actions').append(button('打开参观路线',guide));
 }
 function activate(spot){
   if(!spot)return;
-  if(spot.type==='art'){art(spot.id);return;}
+  if(spot.type==='art'){
+    if(spot.id===6||spot.id===9)deck(spot.id);else art(spot.id);
+    return;
+  }
   if(spot.type==='room'){roomPanel(spot.id);return;}
   if(spot.type==='npc'){character(spot.id);return;}
   ({wardrobe,memory,cassino,timeline})[spot.type]?.();
@@ -1679,16 +1942,14 @@ $('#start').addEventListener('click',()=>{pendingDestination=0;wardrobe();});
 $('#cover-credit').addEventListener('click',()=>art(13));
 $('#next-room').addEventListener('click',()=>tour.room<5?go(tour.room+1):summary());
 $('#room-label').addEventListener('click',()=>roomPanel(tour.room));
-function toggleLook(){world?.toggleLook();}
-$('#look-control').addEventListener('click',toggleLook);
+document.querySelectorAll('[data-view]').forEach(control=>control.addEventListener('click',()=>world?.setView(control.dataset.view)));
 const mapKey={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',r:'e-rotate'};
 const movements=['w','a','s','d','shift','q','e-rotate'];
 window.addEventListener('keydown',event=>{
   if(!entered||dialog.open||event.ctrlKey||event.metaKey||event.altKey)return;
   const pressed=event.key.toLowerCase(),key=mapKey[pressed]??pressed;
   if(key==='e'&&!event.repeat){event.preventDefault();activate(tour.near);}
-  if(key==='v'&&!event.repeat){event.preventDefault();toggleLook();}
-  if(key==='escape'&&!event.repeat)world?.releaseLook();
+  if(key==='v'&&!event.repeat){event.preventDefault();world?.setView(tour.view==='first'?'third':'first');}
   if(key==='c'&&!event.repeat){event.preventDefault();world?.centerView();}
   if(key===' '&&tour.seated&&!event.repeat){event.preventDefault();world?.stand();}
   if(movements.includes(key)){event.preventDefault();world?.key(key,true);}
