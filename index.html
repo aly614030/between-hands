@@ -809,7 +809,7 @@ async function setupWorld(){
     // Let the entry button and loading panel paint before initializing WebGL.
     await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
     if(!loadingWorld)return;
-    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=71ab82d0332c');
+    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=f0ff2d60e317');
     if(!loadingWorld)return;
     const destination=tour.room,visited=tour.visited;
     world=createMuseum($('#scene'),update,activate,()=>announce('自由环视已开启，光标靠画面左右边缘可继续转头'),{touch:touchTour,onContextLost:()=>floorTour()});
