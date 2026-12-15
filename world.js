@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import { rooms, outfits, exhibits, exhibitPreview, characters, closingText, routeNotes, reprise } from './exhibition.js?v=5bf97e8067cd';
+import { rooms, outfits, exhibits, exhibitPreview, characters, closingText, routeNotes, reprise } from './exhibition.js?v=b91990cc1d3e';
 
 const woodColors = [0x5f3823,0x3b2116,0x9a632e];
 const v = (x,y,z) => new T.Vector3(x,y,z);
@@ -213,20 +213,33 @@ function wallCopy(g,x,y,z,yaw,w,h,title,paragraphs,{subtitle='',next='',prominen
   plane(p,0,0,0,w,h,new T.MeshBasicMaterial({map:texture(c),transparent:true,depthWrite:false,alphaTest:.015,polygonOffset:true,polygonOffsetFactor:-1}));
   return p;
 }
-function wallTimeline(g,x,z,yaw) {
-  const c=canvas(1350,390),ctx=c.getContext('2d');
-  ctx.fillStyle='#e9cf9f';ctx.font='bold 63px STSong, SimSun, serif';ctx.fillText('纸牌与游戏用品',32,76);
-  ctx.strokeStyle='#c4a670';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(98,198);ctx.lineTo(1252,198);ctx.stroke();
-  const dates=['约 1475','约 1500','约 1550–1600','1616','1644','17 世纪晚期'];
-  const labels=['手绘','雕版','印张','银鎏金','地理纸牌','游戏钱袋'];
-  for(let i=0;i<dates.length;i++){
-    const px=98+i*230.8;
-    ctx.fillStyle='#e7c58c';ctx.beginPath();ctx.arc(px,198,10,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f5e5c4';ctx.textAlign='center';ctx.font='35px STSong, SimSun, serif';ctx.fillText(dates[i],px,155,212);
-    ctx.font='40px STSong, SimSun, serif';ctx.fillText(labels[i],px,267,212);
+function wallTimeline(g,{x,z,yaw,width}) {
+  const c=canvas(1220,770),ctx=c.getContext('2d');
+  const nodes=[
+    [108,224,'约 1475','手绘'],[301,224,'约 1500','雕版'],
+    [472,402,'约 1550–1600','印张',53,119],[690,402,'1616','银鎏金',-94,-34],
+    [860,580,'1644','地理纸牌',53,119],[1068,580,'17 世纪晚期','游戏钱袋']
+  ];
+  ctx.fillStyle='#e9cf9f';ctx.font=`700 87px ${serif}`;ctx.fillText('纸牌与游戏用品',66,107);
+  ctx.strokeStyle='#c4a670';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(nodes[0][0],nodes[0][1]);
+  for(let i=1;i<nodes.length;i++){
+    const [prevX,prevY]=nodes[i-1],[px,py]=nodes[i];
+    if(py===prevY)ctx.lineTo(px,py);
+    else {
+      const midX=(prevX+px)/2;
+      ctx.bezierCurveTo(midX,prevY,midX,py,px,py);
+    }
   }
-  const p=group(g,x,1.98,z,yaw);
-  plane(p,0,0,0,3.76,1.08,new T.MeshBasicMaterial({map:texture(c),transparent:true,depthWrite:false,alphaTest:.02}));
+  ctx.stroke();
+  ctx.textAlign='center';
+  for(const [px,py,date,label,dateOffset=-34,labelOffset=67] of nodes){
+    ctx.fillStyle='#e7c58c';ctx.beginPath();ctx.arc(px,py,13,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f5e5c4';ctx.font=`49px ${serif}`;ctx.fillText(date,px,py+dateOffset);
+    ctx.font=`55px ${serif}`;ctx.fillText(label,px,py+labelOffset);
+  }
+  const p=group(g,x,2.25,z,yaw);
+  plane(p,0,0,0,width,width*c.height/c.width,new T.MeshBasicMaterial({map:texture(c),transparent:true,depthWrite:false,alphaTest:.02}));
 }
 function frame(g,id,x,y,z,yaw,w,h,highlight,imageWidth,imageHeight,schedule) {
   const p=group(g,x,y,z,yaw), border=highlight?.087:.045;
@@ -627,12 +640,13 @@ export function guidePlacement(index,side,offset,requestedWidth){
   const width=Math.min(requestedWidth,right-left),center=T.MathUtils.clamp(offset,left+width/2,right-width/2);
   return {x:x+dx+Math.cos(yaw)*center+Math.sin(yaw)*.023,z:z+dz-Math.sin(yaw)*center+Math.cos(yaw)*.023,yaw,width,center,left,right};
 }
-const spawn=[[-1.75,.58,-Math.PI/2],[6.51,.72,-Math.PI/2],[14.03,.47,-Math.PI/2],[16.35,-4.52,0],[9.79,-5.35,Math.PI/2],[1.97,-5.42,Math.PI/2]];
+const spawn=[[-1.75,.58,-Math.PI/2],[6.51,.72,-Math.PI/2],[14.03,.47,-Math.PI/2],[16.35,-4.52,1.86],[9.79,-5.35,Math.PI/2],[1.97,-5.42,Math.PI/2]];
 const visitorSeats={
   2:{room:1,x:7.06,z:-.49,yaw:Math.PI/2,exit:[6.42,-.49]},
   3:{room:1,x:8.08,z:-1.70,yaw:0,exit:[6.96,-1.64]},
   5:{room:1,x:10.72,z:1.9,yaw:Math.PI,exit:[10.72,1.03],royal:true},
-  21:{room:5,x:-.89,z:-5.35,yaw:Math.PI,exit:[.10,-5.37]}
+  21:{room:5,x:-.89,z:-5.35,yaw:Math.PI,exit:[.10,-5.37]},
+  22:{room:3,x:13.43,z:-3.38,yaw:Math.PI,exit:[13.43,-4.27]}
 };
 
 export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>{},{touch=false,onContextLost=()=>{}}={}) {
@@ -688,18 +702,23 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
   const furniture=[[1,8.10,.40,8.08,.69,-.44,.54],[2,6.75,-.48,7.06,.64,-.49,.41],[3,7.55,-1.01,8.08,.62,-1.70,.50],[4,5.73,1.15,5.73,.72,1.96,.53],[5,10.72,1.04,10.72,.64,1.90,.50]];
   for(const [id,x,z,tx,ty,tz,r] of furniture)spot(1,'art',id,x,z,exhibits[id-1].name,[tx,ty,tz,r]);
 
-  wallTimeline(architecture,15.64,2.974,Math.PI);
-  const cases=[[6,13.90,-1.76,0,1.12],[7,13.65,1.96,Math.PI,.90],[8,16.43,1.96,Math.PI,.91],[9,18.91,-.59,-Math.PI/2,1.20],[10,18.91,-2.06,-Math.PI/2,.85],[11,18.91,.82,-Math.PI/2,.85]];
+  // Follow the south wall from the entrance, then the east wall toward the north doorway.
+  const cases=[
+    [6,13.49,2.35,Math.PI,1.12],[7,16.48,2.35,Math.PI,.90],[8,17.96,2.35,Math.PI,.91],
+    [9,19.15,.94,-Math.PI/2,1.20],[10,19.15,-.62,-Math.PI/2,.85],[11,19.15,-2.14,-Math.PI/2,.85]
+  ];
   cases.forEach(([id,x,z,yaw,w])=>{
     galleryCase(architecture,id,x,z,yaw,w,.76,queuePhoto[2]);
     addCollider(x,z,yaw===-Math.PI/2?.38:w/2,yaw===-Math.PI/2?w/2:.38);
     const reach=id===9?1.04:.86;
     spot(2,'art',id,x+Math.sin(yaw)*reach,z+Math.cos(yaw)*reach,exhibits[id-1].name,[x,1.21,z,id===9?.57:.45]);
   });
-  cardTable(architecture,18.17,2.19,0,{game:true});addCollider(18.17,2.19,.86,.54);
-  panelSign(architecture,18.37,1.76,2.98,Math.PI,1.03,.24,['翻牌辨花色','复制牌体验']);
-  spot(2,'memory',0,18.10,1.43,'翻牌辨花色',[18.17,.78,2.19,.49]);
-  spot(2,'timeline',0,15.58,1.47,'纸牌时间轴',[15.64,1.98,2.97,.60]);
+  const timelineWall=guidePlacement(2,'north',-2.53,2.44);
+  wallTimeline(architecture,timelineWall);
+  cardTable(architecture,13.90,-1.76,0,{game:true});addCollider(13.90,-1.76,.86,.54);
+  panelSign(architecture,13.90,1.25,-2.98,0,1.03,.24,['翻牌辨花色','复制牌体验']);
+  spot(2,'memory',0,13.90,-.89,'翻牌辨花色',[13.90,.78,-1.76,.49]);
+  spot(2,'timeline',0,12.59,-2.04,'纸牌时间轴',[timelineWall.x,2.25,timelineWall.z,1.03]);
   box(architecture,15.13,.68,2.02,1.02,.08,.60,warmWood);
   for(const sx of [-1,1])for(const sz of [-1,1])box(architecture,15.13+sx*.41,.34,2.02+sz*.237,.054,.68,.054,woodEdge);
   for(let i=0;i<4;i++)box(architecture,14.87+i*.096,.728,1.99,.07,.009,.12,cream);
@@ -726,7 +745,9 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
   addCollider(12.83,-7.83,.32,.38);
   spot(3,'art',16,13.59,-7.83,exhibits[15].name,[12.83,1.25,-7.83,.40]);
   sconce(architecture,14.48,-8.87,0);sconce(architecture,17.55,-8.87,0);
-  chair(architecture,17.9,-4.01,-Math.PI/2,{wide:true});addCollider(17.9,-4.01,.35,.87);
+  const bench=visitorSeats[22];
+  chair(architecture,bench.x,bench.z,bench.yaw,{wide:true});addCollider(bench.x,bench.z,.86,.33);
+  spot(3,'bench',22,bench.x,bench.z-.93,'在长椅上坐下',[bench.x,.64,bench.z,.78]);
 
   const prints=[[17,10.24,1.57,-8.979,0,.58,.48,.273,.211],[18,7.98,1.60,-8.979,0,.69,.58,.394,.29],[19,7.62,1.60,-3.022,Math.PI,.80,.66,.385,.307],[20,5.43,1.64,-8.979,0,.61,.75,.29,.425]];
   prints.forEach(([id,x,y,z,yaw,w,h,iw,ih])=>{
@@ -749,12 +770,16 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
     spot(5,'art',id,x,-3.86,exhibits[id-1].name,[x,1.66,-3.20,.45]);
   }
 
-  const guides=[['north',-.05,4.80,1.76,2.08],['south',-.25,3.35,1.93,2.05],['east',.12,5.30,1.45,2.28],['south',-2.57,2.44,1.98,2.02],['south',-2.11,2.73,1.98,2.02],['north',-.05,6.52,1.91,2.05]];
-  guides.forEach(([side,offset,w,h,height],i)=>{
+  const guides=[
+    ['north',-.05,4.80,1.76,2.08],['south',-.25,3.35,1.93,2.05],
+    ['south',.36,5.65,1.46,2.30,.29],['south',2.57,2.44,1.90,2.07,.96],
+    ['south',-2.11,2.73,1.98,2.02],['north',-.05,6.52,1.91,2.05]
+  ];
+  guides.forEach(([side,offset,w,h,height,markerOffset=0],i)=>{
     const {x,z,yaw,width}=guidePlacement(i,side,offset,w);
     const note=routeNotes[i],paragraphs=i===5?closingText:note.paragraphs;
     wallCopy(architecture,x,height,z,yaw,width,h,rooms[i].name,paragraphs,{subtitle:note.title,next:note.next,prominent:i===0||i===5,centerHeading:i===0});
-    spot(i,'room',i,x+Math.sin(yaw)*1.03,z+Math.cos(yaw)*1.03,i===5?'读展览结语':'读本厅导言',[x,height-.095,z,i===5?1.1:.54]);
+    spot(i,'room',i,x+Math.sin(yaw)*1.03+markerOffset,z+Math.cos(yaw)*1.03,i===5?'读展览结语':'读本厅导言',[x,height-.095,z,i===5?1.1:.54]);
   });
   const overview=routeNotes[0].overview;
   const introSide=guidePlacement(0,'south',-.40,5.80);

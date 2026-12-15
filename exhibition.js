@@ -40,11 +40,11 @@ export const exhibits = [
   [4,"惠斯特牌局","A Real Rubber! At Whist","约1825年","英国","手工上色蚀刻与飞尘腐蚀版画","1970.541.210",392514,"一位女玩家因计算失误而陷入不利局面，正受到搭档责备。她低头查看手牌时，头饰上的羽饰不慎伸进烛火，旁边的青年和仆人却先发现了这一意外。标题中的 Rubber 既指惠斯特牌局中的一轮，也暗含责备与恼人的意味。作品以游戏中的失误和意外制造幽默，呈现输赢如何牵动玩家的情绪。","42.5 × 29 cm",[["数量","1张"],["制作者及出版者","George Hunt"],["原作设计者","M. Egerton"]]]
 ].map(([room,name,en,date,place,material,accession,met,story,size,details],index)=>({id:index+1,room,name,en,date,place,material,accession,met,story,size,details}));
 
-export const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=5bf97e8067cd`;
+export const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=b91990cc1d3e`;
 export const metLink = item => `https://www.metmuseum.org/art-collection/search/${item.met}`;
 export const periodRoom = 'https://www.metmuseum.org/about-the-met/collection-areas/the-american-wing/period-rooms/verplanck-room';
-export const deckPath = () => 'art-cloisters-full.webp?v=5bf97e8067cd';
-export const silverPath = i => `art-silver-${i+1}.webp?v=5bf97e8067cd`;
+export const deckPath = () => 'art-cloisters-full.webp?v=b91990cc1d3e';
+export const silverPath = i => `art-silver-${i+1}.webp?v=b91990cc1d3e`;
 
 export function exhibitPreview(id){
   if(id===6)return deckPath();

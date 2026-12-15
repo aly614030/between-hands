@@ -274,15 +274,15 @@ button.trappola-card[aria-disabled=true]{opacity:.5;cursor:default}
       <section class="cover-gallery" aria-label="油画画廊">
         <div class="cover-window" id="cover-window"><div class="cover-rail">
           <figure class="cover-painting">
-            <div class="cover-frame"><img id="cover-art" src="art-13.webp?v=5bf97e8067cd" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
+            <div class="cover-frame"><img id="cover-art" src="art-13.webp?v=b91990cc1d3e" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
             <figcaption><button data-cover-art="13" type="button">《客厅里的纸牌玩家》</button><span>小皮埃尔·路易·迪梅尼尔，约1756—1759年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-12.webp?v=5bf97e8067cd" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
+            <div class="cover-frame"><img src="art-12.webp?v=b91990cc1d3e" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
             <figcaption><button data-cover-art="12" type="button">《一对正在打牌的人与女仆》</button><span>彼得·德·霍赫，约1665—1675年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-cover-leisure.webp?v=5bf97e8067cd" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
+            <div class="cover-frame"><img src="art-cover-leisure.webp?v=b91990cc1d3e" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
             <figcaption><a href="https://www.metmuseum.org/art/collection/search/459086" target="_blank" rel="noopener">《雅室闲暇》</a><span>彼得·德·霍赫，约 1663–1665 年</span></figcaption>
           </figure>
         </div></div>
@@ -359,11 +359,11 @@ const exhibits = [
   [4,"惠斯特牌局","A Real Rubber! At Whist","约1825年","英国","手工上色蚀刻与飞尘腐蚀版画","1970.541.210",392514,"一位女玩家因计算失误而陷入不利局面，正受到搭档责备。她低头查看手牌时，头饰上的羽饰不慎伸进烛火，旁边的青年和仆人却先发现了这一意外。标题中的 Rubber 既指惠斯特牌局中的一轮，也暗含责备与恼人的意味。作品以游戏中的失误和意外制造幽默，呈现输赢如何牵动玩家的情绪。","42.5 × 29 cm",[["数量","1张"],["制作者及出版者","George Hunt"],["原作设计者","M. Egerton"]]]
 ].map(([room,name,en,date,place,material,accession,met,story,size,details],index)=>({id:index+1,room,name,en,date,place,material,accession,met,story,size,details}));
 
-const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=5bf97e8067cd`;
+const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=b91990cc1d3e`;
 const metLink = item => `https://www.metmuseum.org/art-collection/search/${item.met}`;
 const periodRoom = 'https://www.metmuseum.org/about-the-met/collection-areas/the-american-wing/period-rooms/verplanck-room';
-const deckPath = () => 'art-cloisters-full.webp?v=5bf97e8067cd';
-const silverPath = i => `art-silver-${i+1}.webp?v=5bf97e8067cd`;
+const deckPath = () => 'art-cloisters-full.webp?v=b91990cc1d3e';
+const silverPath = i => `art-silver-${i+1}.webp?v=b91990cc1d3e`;
 
 function exhibitPreview(id){
   if(id===6)return deckPath();
@@ -1069,7 +1069,7 @@ async function setupWorld(){
     // Let the entry button and loading panel paint before initializing WebGL.
     await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
     if(!loadingWorld)return;
-    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=5bf97e8067cd');
+    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=b91990cc1d3e');
     if(!loadingWorld)return;
     const destination=tour.room,visited=tour.visited;
     world=createMuseum($('#scene'),update,activate,()=>announce('自由环视已开启，光标靠画面左右边缘可继续转头'),{touch:touchTour,onContextLost:()=>floorTour()});
@@ -1373,6 +1373,7 @@ function activate(spot){
   if(spot.type==='room'){roomPanel(spot.id);return;}
   if(spot.type==='overview'){roomPanel(0,true);return;}
   if(spot.type==='npc'){character(spot.id);return;}
+  if(spot.type==='bench'){world?.sit(spot.id);return;}
   ({wardrobe,memory,cassino,timeline})[spot.type]?.();
 }
 
