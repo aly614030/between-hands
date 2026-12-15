@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import { rooms, outfits, exhibits, exhibitPreview, characters, closingText } from './exhibition.js?v=5458461c85cc';
+import { rooms, outfits, exhibits, exhibitPreview, characters, closingText, routeNotes, reprise } from './exhibition.js?v=92c7af0f77c1';
 
 const woodColors = [0x5f3823,0x3b2116,0x9a632e];
 const v = (x,y,z) => new T.Vector3(x,y,z);
@@ -170,35 +170,41 @@ function panelSign(g,x,y,z,yaw,w,h,lines) {
 }
 function wrappedRows(ctx,text,maxWidth){
   const rows=[];let line='';
-  for(const char of text){
-    if(line&&ctx.measureText(line+char).width>maxWidth){
-      if(/[，。；、！？）]/.test(char))line+=char;
-      else{rows.push(line);line=char;continue;}
-      rows.push(line);line='';
-    }else line+=char;
+  for(const word of text.match(/[A-Za-z0-9]+|./gu)??[]){
+    if(line&&ctx.measureText(line+word).width>maxWidth&&!/[，。；、！？：）」》]/.test(word)){
+      rows.push(line.trimEnd());line=word.trimStart();
+    }else line+=word;
   }
   if(line)rows.push(line);
   return rows;
 }
-function wallCopy(g,x,y,z,yaw,w,h,kicker,title,paragraphs,{dark=false}={}) {
+function wallCopy(g,x,y,z,yaw,w,h,title,paragraphs,{subtitle='',next='',prominent=false}={}) {
   const density=500,c=canvas(Math.round(w*density),Math.round(h*density)),ctx=c.getContext('2d');
-  const mx=Math.round(c.width*.07), available=c.width-mx*2;
-  const headerY=Math.round(c.height*.15),titleY=Math.round(c.height*.27),ruleY=Math.round(c.height*.32),bodyTop=Math.round(c.height*.40);
-  ctx.fillStyle=dark?'#60442e':'#e5c791';fittedText(ctx,kicker,mx,headerY,Math.round(c.height*.066),available,'600',sans);
-  ctx.fillStyle=dark?'#33241d':'#fff1d0';fittedText(ctx,title,mx,titleY,Math.round(c.height*.126),available,'700',serif);
-  ctx.fillStyle=dark?'#927047':'#d1ab69';ctx.fillRect(mx,ruleY,Math.min(120,available*.25),3);
-  let size=Math.max(23,Math.min(52,Math.round(c.height*.074))),rows;
+  const mx=Math.round(c.width*.055),available=c.width-mx*2;
+  const titleSize=Math.min(prominent?126:101,Math.round(c.height*.55));
+  const subtitleSize=prominent?80:67,top=Math.round(c.height*.06);
+  const ruleY=top+titleSize+(subtitle?subtitleSize+30:12);
+  const bodyTop=ruleY+24;
+  const blocks=next?[...paragraphs,next]:paragraphs;
+  ctx.textBaseline='top';
+  ctx.textAlign=blocks.length?'left':'center';
+  ctx.fillStyle='#fff1d0';fittedText(ctx,title,blocks.length?mx:c.width/2,top,titleSize,available,'700',serif);
+  if(subtitle){
+    ctx.fillStyle='#e5c791';fittedText(ctx,subtitle,mx,top+titleSize+10,subtitleSize,available,'600',sans);
+  }
+  if(blocks.length){ctx.fillStyle='#d1ab69';ctx.fillRect(mx,ruleY,Math.min(120,available*.25),3);}
+  let size=prominent?65:60,rows;
   do{
     ctx.font=`500 ${size}px ${sans}`;
-    rows=paragraphs.map(p=>wrappedRows(ctx,p,available-size));
-    const height=rows.reduce((n,p)=>n+p.length*size*1.36+size*.40,0);
-    if(height<=c.height-bodyTop-8)break;
+    rows=blocks.map(p=>wrappedRows(ctx,p,available-size));
+    const height=rows.reduce((n,p)=>n+p.length*size*1.48+size*.40,0);
+    if(height<=c.height-bodyTop-top)break;
     size-=2;
-  }while(size>16);
-  ctx.fillStyle=dark?'#3c2b20':'#fff0cf';ctx.textBaseline='top';
+  }while(size>=18);
   let baseline=bodyTop;
-  for(const paragraph of rows){
-    for(const row of paragraph){ctx.fillText(row,mx,baseline,available);baseline+=size*1.36;}
+  for(const [index,paragraph] of rows.entries()){
+    ctx.fillStyle=next&&index===rows.length-1?'#e5c791':'#fff0cf';
+    for(const row of paragraph){ctx.fillText(row,mx,baseline,available);baseline+=size*1.48;}
     baseline+=size*.40;
   }
   const p=group(g,x,y,z,yaw);
@@ -702,15 +708,14 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
     frame(architecture,id,x,y,z,yaw,w,h,id===13,iw,ih,queuePhoto[3]);
     spot(3,'art',id,x+Math.sin(yaw)*.91,z+Math.cos(yaw)*.91,exhibits[id-1].name,[x,y,z,Math.max(.32,Math.max(w,h)*.49)]);
   });
-  const alcove=[[14,19.49,-7.32,-1.21,'桌边的交往','多人同桌，形成社交场面',.64,.46,.335,.208],[15,19.49,-5.58,-1.91,'谁在玩牌','单幅描绘女性玩家',.50,.55,.186,.228]];
+  const alcove=[[14,19.49,-7.32,-1.21,.64,.46,.335,.208],[15,19.49,-5.58,-1.91,.50,.55,.186,.228]];
   const linen=matte(0xa88966);
-  for(const [id,x,z,yaw,title,caption,w,h,iw,ih] of alcove){
+  for(const [id,x,z,yaw,w,h,iw,ih] of alcove){
     const wing=group(architecture,x,0,z,yaw);
     box(wing,0,1.32,0,1.62,2.64,.16,linen);
     box(wing,0,.11,.082,1.63,.21,.062,warmWood);
     box(wing,0,2.58,.090,1.64,.064,.063,trim);
     for(const side of [-1,1])box(wing,side*.78,1.37,.091,.030,2.40,.032,trim);
-    wallCopy(wing,0,2.20,.087,0,1.37,.53,'同一张牌桌',title,[caption],{dark:true});
     frame(wing,id,0,1.54,.09,0,w,h,false,iw,ih,queuePhoto[3]);
     addCollider(x,z,.36,.78);
     spot(3,'art',id,x+Math.sin(yaw)*.79,z+Math.cos(yaw)*.79,exhibits[id-1].name,[x+Math.sin(yaw)*.14,1.54,z+Math.cos(yaw)*.14,.38]);
@@ -735,22 +740,24 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
   chair(architecture,2.54,-8.34,0,{wide:true});addCollider(2.54,-8.34,.86,.31);
   sconce(architecture,-3.86,-7.19,Math.PI/2);sconce(architecture,-3.86,-4.80,Math.PI/2);
   spot(5,'cassino',0,.42,-6.21,'和亨利打 Cassino',[-.89,.83,-6.13,.61]);
-  wallCopy(architecture,0,2.57,-3.024,Math.PI,5.9,.50,'回看展览','一局牌的四个侧面',[]);
-  const reprise=[[1,2.49],[9,.83],[13,-.83],[19,-2.49]];
-  for(const [id,x] of reprise){
+  wallCopy(architecture,0,2.49,-3.024,Math.PI,5.9,.50,reprise.title,[]);
+  for(const [index,id] of reprise.ids.entries()){
+    const x=2.49-index*1.66;
     frame(architecture,id,x,1.67,-3.025,Math.PI,1.01,.63,false,.83,.49,queuePhoto[5]);
     spot(5,'art',id,x,-3.86,exhibits[id-1].name,[x,1.66,-3.20,.45]);
   }
 
-  const guides=[['north',-.62,4.45,1.74,2.17],['south',-.90,4.15,1.54,2.10],['north',-2.53,2.52,1.43,2.17],['south',-2.57,2.52,1.40,2.12],['south',-2.11,2.73,1.42,2.12],['north',-.05,6.52,1.96,1.99]];
+  const guides=[['east',2.05,1.45,1.97,2.01],['south',-.25,3.35,1.93,2.05],['east',.12,5.30,1.45,2.28],['south',-2.57,2.44,1.98,2.02],['south',-2.11,2.73,1.98,2.02],['north',-.05,6.52,1.91,2.05]];
   guides.forEach(([side,offset,w,h,height],i)=>{
     const {x,z,yaw,width}=guidePlacement(i,side,offset,w);
-    const paragraphs=i===5?closingText:[rooms[i].intro];
-    const kicker=i===0?'15 世纪末至 19 世纪初':rooms[i].stage;
-    const title=i===0?'一局之间':rooms[i].name;
-    wallCopy(architecture,x,height,z,yaw,width,h,kicker,title,paragraphs);
+    const note=routeNotes[i],paragraphs=i===5?closingText:note.paragraphs;
+    wallCopy(architecture,x,height,z,yaw,width,h,rooms[i].name,paragraphs,{subtitle:note.title,next:note.next,prominent:i===0||i===5});
     spot(i,'room',i,x+Math.sin(yaw)*1.03,z+Math.cos(yaw)*1.03,i===5?'读展览结语':'读本厅导言',[x,height-.095,z,i===5?1.1:.54]);
   });
+  const overview=routeNotes[0].overview;
+  const introSide=guidePlacement(0,'south',-.40,5.80);
+  wallCopy(architecture,introSide.x,2.06,introSide.z,introSide.yaw,introSide.width,1.89,overview.title,overview.paragraphs);
+  spot(0,'overview',0,introSide.x,introSide.z-1.03,'读展览介绍',[introSide.x,2.04,introSide.z,1.05]);
   characters.forEach((person,id)=>{
     const actor=buildAvatar(people,outfits[person.outfit]);
     actor.mesh.position.set(person.x,0,person.z);actor.mesh.rotation.y=person.yaw;

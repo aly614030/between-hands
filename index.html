@@ -188,6 +188,28 @@ button.trappola-card[aria-disabled=true]{opacity:.5;cursor:default}
 #panel-body .seat-lines{margin:14px 0;padding:0;list-style:none}
 .seat-lines li{margin:0 0 10px;padding-left:12px;border-left:2px solid var(--gold)}
 .seat-lines strong{display:block;color:var(--gold);font-size:14px}
+/* Exhibition text hierarchy on desktop and narrow screens. */
+#panel .panel-bar > div{min-width:0}
+#close-panel{flex:none}
+#panel[data-panel=room] #panel-title{font-size:clamp(28px,4vw,42px)}
+#panel.closing-room #panel-title{font-size:clamp(32px,4.4vw,48px)}
+#panel[data-panel=art] #panel-title{font-size:clamp(24px,3vw,30px)}
+#panel-subtitle{margin:6px 0 0;color:var(--gold);font-size:clamp(16px,2vw,19px);line-height:1.4;overflow-wrap:anywhere}
+.room-essay{font-size:clamp(23px,3vw,31px);line-height:1.3}
+.exhibition-overview{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+#panel-body .room-copy p{font-size:clamp(18px,2.5vw,23px);line-height:1.62;color:var(--ink)}
+.closing-room #panel-body .room-copy p{font-size:clamp(19px,2.6vw,25px)}
+#panel-body .room-copy .route-transition{margin-top:18px;color:var(--gold);font-size:clamp(17px,2vw,22px)}
+#panel-body .art-story{color:var(--ink);font-size:clamp(18px,2.35vw,22px);line-height:1.65}
+.art-copy .meta{grid-template-columns:max-content minmax(0,1fr);gap:6px 11px;border-top:1px solid var(--line);padding-top:14px;font-size:clamp(15px,1.85vw,17px)}
+.art-copy .meta dd{overflow-wrap:anywhere}
+.recap-heading{margin-top:26px}
+.recap-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.recap-grid .art-tile{display:flex;flex-direction:column}
+.recap-grid .art-tile small{margin-top:auto;padding-top:3px}
+[data-panel=character] blockquote,.seat-line,.seat-lines li{font-size:clamp(19px,2.4vw,23px);line-height:1.62}
+#seat-dialogue{max-height:calc(100dvh - 165px);overflow:auto;overscroll-behavior:contain}
+@media(max-width:700px){.recap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .roles{grid-template-columns:repeat(3,minmax(0,1fr))}
 #panel[data-panel=timeline] .timeline-preview .gold{border-color:#9d702e}
 
@@ -238,7 +260,7 @@ button.trappola-card[aria-disabled=true]{opacity:.5;cursor:default}
       <div id="welcome">
         <p class="welcome-kicker">纸牌与社交 · 互动展览</p>
         <h1 id="show-title">一局之间<span lang="en">Between Hands</span></h1>
-        <p class="subtitle">15 世纪末至 19 世纪初欧美社会的纸牌娱乐与社交生活</p>
+        <p class="subtitle">15世纪末至19世纪初欧美社会的纸牌娱乐与社交生活</p>
         <p class="intro">从一间纽约客厅出发，看看牌桌怎样摆、纸牌怎样做，以及谁能坐下来玩一局。</p>
         <div class="start-actions"><button id="start" class="gold">进入展览</button><button class="quiet" data-open="guide">参观路线</button></div>
         <script>
@@ -252,15 +274,15 @@ button.trappola-card[aria-disabled=true]{opacity:.5;cursor:default}
       <section class="cover-gallery" aria-label="油画画廊">
         <div class="cover-window" id="cover-window"><div class="cover-rail">
           <figure class="cover-painting">
-            <div class="cover-frame"><img id="cover-art" src="art-13.webp?v=5458461c85cc" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
-            <figcaption><button data-cover-art="13" type="button">《客厅里的纸牌玩家》</button><span>小皮埃尔·路易·迪梅尼尔，约 1756–1759 年</span></figcaption>
+            <div class="cover-frame"><img id="cover-art" src="art-13.webp?v=92c7af0f77c1" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
+            <figcaption><button data-cover-art="13" type="button">《客厅里的纸牌玩家》</button><span>小皮埃尔·路易·迪梅尼尔，约1756—1759年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-12.webp?v=5458461c85cc" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
-            <figcaption><button data-cover-art="12" type="button">《一对正在打牌的人与女仆》</button><span>彼得·德·霍赫，约 1665–1675 年</span></figcaption>
+            <div class="cover-frame"><img src="art-12.webp?v=92c7af0f77c1" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
+            <figcaption><button data-cover-art="12" type="button">《一对正在打牌的人与女仆》</button><span>彼得·德·霍赫，约1665—1675年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-cover-leisure.webp?v=5458461c85cc" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
+            <div class="cover-frame"><img src="art-cover-leisure.webp?v=92c7af0f77c1" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
             <figcaption><a href="https://www.metmuseum.org/art/collection/search/459086" target="_blank" rel="noopener">《雅室闲暇》</a><span>彼得·德·霍赫，约 1663–1665 年</span></figcaption>
           </figure>
         </div></div>
@@ -287,7 +309,7 @@ button.trappola-card[aria-disabled=true]{opacity:.5;cursor:default}
       <p role="status">正在打开 3D 展厅…</p><button type="button" id="use-floor-mode" class="quiet">先看图文展厅</button>
     </section>
     <div id="panel-scrim" aria-hidden="true" hidden></div>
-    <dialog id="panel" aria-labelledby="panel-title"><div class="panel-bar"><div><div id="panel-kicker" class="eyebrow"></div><h2 id="panel-title"></h2></div><button id="close-panel" class="icon" aria-label="关闭">×</button></div><div id="panel-body"></div></dialog>
+    <dialog id="panel" aria-labelledby="panel-title"><div class="panel-bar"><div><div id="panel-kicker" class="eyebrow"></div><h2 id="panel-title"></h2><p id="panel-subtitle" lang="en" hidden></p></div><button id="close-panel" class="icon" aria-label="关闭">×</button></div><div id="panel-body"></div></dialog>
     <div id="seat-dialogue" hidden></div>
     <div id="notice" role="status" hidden></div>
     <noscript><p class="noscript">请打开浏览器的 JavaScript 以进入展览。</p></noscript>
@@ -296,12 +318,12 @@ button.trappola-card[aria-disabled=true]{opacity:.5;cursor:default}
 const Exhibition = (() => {
 
 const rooms = [
-  {name:'一场牌局之前',stage:'序厅',x:0,z:0,wall:0x445047,accent:0xc5a56d,floor:'oak',intro:'一场牌局从一张桌子和一副牌开始。家人围坐消磨时间，主人借牌局招待来客，玩家也可能押上钱财。沿四个展厅，看看这些事情如何发生在同一张桌子旁。'},
-  {name:'客厅准备好了',stage:'第一单元',x:8,z:0,wall:0x405345,accent:0xd0a669,floor:'oak',intro:'先看韦普兰克家族的牌桌、侧椅和长椅。牌桌四周留出了出牌和交谈的位置，长椅给来客另留了座位。两用游戏桌单独展出，出口旁的鎏金扶手椅则来自法国圣克卢宫廷的游戏厅。'},
-  {name:'游戏开始了',stage:'第二单元',x:16,z:0,wall:0x283c41,accent:0xc0ae79,floor:'dark',intro:'有人把狩猎器具画在牌上，有人把一整页牌印好后再裁开，也有人用银制作整副牌。沿展柜看它们的做法，再到复制牌桌找一找手绘纸牌的四种花色。'},
-  {name:'谁坐在牌桌旁',stage:'第三单元',x:16,z:-6,wall:0x654937,accent:0xd1ad6f,floor:'oak',intro:'两幅油画里都有人打牌，也有人为这场相聚忙碌。先找坐在桌边的人，再沿着他们的视线看向站着的人和壁炉旁的人。'},
-  {name:'娱乐之外',stage:'第四单元',x:8,z:-6,wall:0x563741,accent:0xce9a71,floor:'dark',intro:'有人为两便士较劲，有人借经验赢走对手的钱。讽刺版画抓住了这些时刻，也留下了当时人们看待欺诈和赌博的方式。'},
-  {name:'一局结束之后',stage:'尾厅',x:0,z:-6,wall:0x3e5346,accent:0xc8ae74,floor:'oak',intro:'离开展厅前，可以用复制牌打一局 Cassino。回想刚才见过的桌椅、纸牌和玩家，今天的一场游戏又会把哪些人带到一起？'}
+  {name:'一场牌局之前',stage:'序厅',x:0,z:0,wall:0x445047,accent:0xc5a56d,floor:'oak'},
+  {name:'客厅准备好了',stage:'第一单元',x:8,z:0,wall:0x405345,accent:0xd0a669,floor:'oak'},
+  {name:'游戏开始了',stage:'第二单元',x:16,z:0,wall:0x283c41,accent:0xc0ae79,floor:'dark'},
+  {name:'谁坐在牌桌旁',stage:'第三单元',x:16,z:-6,wall:0x654937,accent:0xd1ad6f,floor:'oak'},
+  {name:'娱乐之外',stage:'第四单元',x:8,z:-6,wall:0x563741,accent:0xce9a71,floor:'dark'},
+  {name:'一局结束之后',stage:'尾厅',x:0,z:-6,wall:0x3e5346,accent:0xc8ae74,floor:'oak'}
 ];
 
 const outfits = [
@@ -313,35 +335,35 @@ const outfits = [
   {name:'常来的牌友',desc:'青绿色长裙与蕾丝领',lens:'从《两便士克里比奇牌局》到《惠斯特牌局》，留意玩家输赢时的表情。',coat:0x486456,trim:0xd1b191,shirt:0xe5d7bc,skin:0xc48f76,hair:0x51332b,hat:'bonnet',skirt:true}
 ];
 
-// Accession numbers, dates and grouping follow the submitted exhibition outline.
+// Exhibition labels and metadata follow the approved text. Museum object IDs are kept with each label.
 const exhibits = [
-  [1,'牌桌','Card table','约 1765 年','美国纽约','红木、红木贴面、桦木、郁金香木','39.184.12',1427,'牌桌与同一家族的侧椅和长椅共同陈列。桌角凸出的圆形承台可以放置烛台。','73.3 × 94 × 96.5 cm'],
-  [1,'侧椅','Side chair','1760–1790 年','可能为美国纽约','胡桃木、白橡木、白松木','39.184.3',1854,'这把侧椅与牌桌、长椅同出韦普兰克家族。靠近桌边摆放时，没有扶手的座椅方便人侧身入座。','97.8 × 62.2 × 55.2 cm'],
-  [1,'双人长椅','Settee','约 1765 年','美国纽约','胡桃木、白松木、白橡木','39.184.2',7389,'长椅让两人并坐。在展厅的陈设里，从这里能看到整张牌桌，也能和旁边的来客交谈。','102.9 × 190.5 × 70.5 cm'],
-  [1,'纸牌与西洋双陆棋桌','Card and backgammon table','1760–1790 年','美国纽约','红木、枫木、山毛榉木、黄杨木、黄铜等','37.122',1425,'一件家具支持两种游戏。注意桌面构造如何将牌桌与棋盘结合。','72.7 × 88.9 × 85.4 cm'],
-  [1,'路易十六圣克卢游戏厅扶手椅','Armchair from Louis XVI’s Salon des Jeux at Saint Cloud','1788 年','法国巴黎','鎏金胡桃木、丝绸','07.225.107',189387,'Georges Jacob 制作。与纽约家庭客厅的木质家具相比，鎏金和丝绸呈现出法国宫廷的陈设趣味。','100 × 74.9 × 65.1 cm'],
-  [2,'修道院博物馆纸牌','The Cloisters Playing Cards','约 1475–1480 年','南尼德兰，勃艮第文化圈','纸板、墨水、颜料、银、金','1983.515.1–.52',475513,'一套 52 张手绘纸牌，四种花色来自狩猎器具：猎号、犬项圈、猎犬牵绳和捕猎套索。磨损痕迹很少，可能有收藏用途。','单张约 13.2 × 7 cm'],
-  [2,'鹦鹉六','The Six of Parrots','约 1500 年','德国科隆','铜版雕刻','2018.865',816767,'科隆的 Master PW 作品。看看圆形牌面里的六只鹦鹉，再与旁边未裁切的长方形纸牌比较。','纸张 13.3 × 18.3 cm'],
-  [2,'未裁切纸牌印张','Sheet of Uncut Playing Cards','约 1550–1600 年','意大利','木刻版画','53.538.9',979792,'成排图案共印在同一张纸上，保留着裁切成独立纸牌之前的形态。','44.5 × 29 cm'],
-  [2,'银鎏金纸牌','Playing Cards','1616 年','德国奥格斯堡','局部鎏金银','2025.241.1–.52',922591,'Michael Frömmer 制作。一套完整的 52 张牌将金属雕刻和纸牌图案结合起来。','单张约 8.6–8.8 × 4.8–5 cm'],
-  [2,'新法兰西地理游戏纸牌','New France, from Jeu de la Géographie','1644 年','法国','蚀刻版画','59.654.19(41)',376713,'Stefano della Bella 刻制，Jean Desmarets de Saint-Sorlin 设计。地理游戏将版画、文字和纸牌结合。','8.8 × 5.5 cm'],
-  [2,'游戏钱袋','Gaming Purse','17 世纪晚期','法国','红色丝绒、银线及鎏银线刺绣','2019.283.125',825841,'游戏钱袋可以收纳钱币或筹码。它与同柜的纸牌一起提示了牌桌上的输赢。','6.7 × 12.4 × 12.4 cm'],
-  [3,'一对正在打牌的人与女仆','A Couple Playing Cards, with a Serving Woman','约 1665–1675 年','荷兰','布面油画','1975.1.143',459085,'Pieter de Hooch 的家庭室内场景。看一看坐着打牌的人与站着服务的人各处在画面的什么位置。','68.6 × 58.4 cm'],
-  [3,'客厅里的纸牌玩家','Card Players in a Drawing Room','约 1756–1759 年','法国','布面油画','1976.100.8',436230,'Pierre Louis Dumesnil the Younger 描绘了法国客厅里的 Quadrille 牌局。大都会认为，在壁炉旁劳动的黑人青年很可能处于被奴役状态。桌前的闲暇与壁炉边的劳动发生在同一个房间。','79.1 × 98.4 cm'],
-  [3,'一群衣着华丽的人正在打牌','A Group of Elegantly Dressed People Playing Cards','1740–1768 年','意大利','铜版雕刻','56.597.72(1)',814798,'Bartolomeo Crivellari 的版画。观察衣着与身体姿态如何传达集体游戏中的礼仪。','20.8 × 33.5 cm'],
-  [3,'玩牌的女子','Woman Playing Cards','1770 年','法国','蜡笔风格蚀刻版画','53.600.502',821866,'Gilles Demarteau 刻制，源自 Charles Nicolas Cochin II 的设计。与群体牌局对读，可以把注意力转向女性玩家。','22.8 × 18.6 cm'],
-  [3,'纸牌玩家','The Card Players','1780–1820 年','英国','灰、黑墨水晕染，白色水粉提亮','59.23.24',340877,'这幅圆形素描的直径只有 6.6 厘米。靠近看，几位玩家的上身与手势都朝向桌面。','直径 6.6 cm'],
-  [4,'三张同点牌','Le Brelan','1628–1629 年','法国','蚀刻与雕版','17.3.1925',418495,'Jacques Callot 把牌局里的欺诈纳入视野。留意桌上出牌与桌边人物的动作。','21.1 × 27.3 cm'],
-  [4,'两便士克里比奇牌局','Twopenny Cribbage','1799 年创作，1810 年再版','英国','手工上色蚀刻版画','1970.541.1',392769,'Thomas Rowlandson 据 George Murgatroyd Woodward 的设计刻制，小额输赢也可以成为讽刺版画的题材。','纸张 29 × 39.4 cm'],
-  [4,'如何拔鹅毛','How to Pluck a Goose','1802 年','英国伦敦','手工上色蚀刻版画','59.533.831',392717,'Thomas Rowlandson 描绘一名年轻军官与三位年长女性打 Cassino。标题里的“拔鹅毛”讽刺了老练玩家从年轻对手身上赢钱。','纸张 30.7 × 38.5 cm'],
-  [4,'惠斯特牌局','A Real Rubber! At Whist','约 1825 年','英国','手工上色蚀刻与飞尘腐蚀版画','1970.541.210',392514,'George Hunt 据 M. Egerton 的设计刻制。看一看玩家们的面部表情和动作，牌局也是情绪与幽默的来源。','42.5 × 29 cm']
-].map(([room,name,en,date,place,material,accession,met,story,size],index)=>({id:index+1,room,name,en,date,place,material,accession,met,story,size}));
+  [1,"牌桌","Card table","约1765年","美国纽约","红木、红木贴面、桦木、郁金香木","39.184.12",1427,"桌角伸出的圆托可以安放烛台，使光线靠近玩家，又给出牌留出桌面。整张桌子与同展的侧椅、长椅一同传自韦普兰克家族。","73.3 × 94 × 96.5 cm",[]],
+  [1,"侧椅","Side chair","1760—1790年","可能为美国纽约","胡桃木、白橡木、白松木","39.184.3",1854,"留意这把椅子饱满的座面轮廓和镂空椅背。它原属十二把一组的侧椅，与同厅的牌桌和长椅一同传自韦普兰克家族。","97.8 × 62.2 × 55.2 cm",[]],
+  [1,"双人长椅","Settee","约1765年","美国纽约","胡桃木、白松木、白橡木","39.184.2",7389,"高靠背与低扶手让两人或更多人并坐。现在可见的椅面织物是1965年重新包覆时使用的复制织物。把长椅和单人侧椅放在一起，可以想象一间客厅如何容纳玩家与旁观者。","102.9 × 190.5 × 70.5 cm",[]],
+  [1,"纸牌与西洋双陆棋桌","Card and backgammon table","1760—1790年","美国纽约","红木、枫木、山毛榉木、黄杨木、黄铜等","37.122",1425,"翻看上层桌面，能找到镶嵌的双陆棋和国际象棋棋盘。下层铺呢，供纸牌游戏。桌面一换，同一个位置便能玩另一种游戏。","72.7 × 88.9 × 85.4 cm",[]],
+  [1,"路易十六圣克卢游戏厅扶手椅","Armchair from Louis XVI’s Salon des Jeux at Saint Cloud","1788年","法国巴黎","鎏金胡桃木、丝绸","07.225.107",189387,"椅底一张标签记着，这把椅子是1788年为圣克卢宫廷游戏厅订制的。同类扶手椅沿墙与长椅等家具并置。今天可见的金色织锦为后配，椅架的胡桃木雕刻经鎏金处理。","100 × 74.9 × 65.1 cm",[["制作者","Georges Jacob"]]],
+  [2,"修道院博物馆纸牌","The Cloisters Playing Cards","约1475—1480年","南尼德兰，勃艮第文化圈","四层纸板、墨水、不透明颜料、釉层、贴饰银与金","1983.515.1—.52",475513,"这套纸牌是目前已知唯一完整保存的15世纪彩绘普通纸牌组（非塔罗牌）。52张牌分为四种花色，图案取自狩猎用具，包括猎号、犬项圈、猎犬牵绳和捕猎套索。人物服饰带有对勃艮第宫廷时尚的戏仿意味。纸牌几乎没有使用痕迹，可能具有收藏和观赏用途。","单张约13.2 × 7 cm",[["数量","52张（一套）"]]],
+  [2,"鹦鹉六","The Six of Parrots","约1500年","德国科隆","铜版雕刻","2018.865",816767,"这张版画属于一套圆形纸牌系列。该系列采用五种花色，鹦鹉是其中之一，与常见的四花色纸牌不同。现存印张没有裱贴到纸板上，因此这套纸牌可能从未真正投入使用。","纸张13.3 × 18.3 cm，版面约7 × 7 cm",[["数量","1张"],["作者","Master PW of Cologne"]]],
+  [2,"未裁切纸牌印张","Sheet of Uncut Playing Cards","约1550—1600年","意大利","木刻版画","53.538.9",979792,"这张木刻印张保留了纸牌裁切前的排列状态。多张牌面先印在同一张纸上，再逐张裁开，呈现了纸牌印制与成形的过程。","44.5 × 29 cm",[["数量","1张"]]],
+  [2,"银鎏金纸牌","Playing Cards","1616年","德国奥格斯堡","局部鎏金银","2025.241.1—.52",922591,"这套完整纸牌以银制成，表面局部鎏金，牌面经过细密雕刻。大都会指出，它并非为实际游戏制作；精致的工艺和完整牌组更体现贵族对奢华休闲与珍贵物品的追求。","单张约8.6—8.8 × 4.8—5 cm",[["数量","52张（一套）"],["制作者","Michael Frömmer"]]],
+  [2,"新法兰西地理游戏纸牌","New France, from Jeu de la Géographie","1644年","法国","蚀刻版画","59.654.19(41)",376713,"这张牌来自1644年的《地理游戏》系列，由红衣主教马扎然委托制作，供年幼的路易十四学习地理。系列中的每张牌以寓意人物表现一个地区，并附有介绍当地土地与居民的文字。纸牌在这里成为学习知识的媒介，也拓展了游戏的用途。","8.8 × 5.5 cm",[["数量","1张"],["蚀刻者","Stefano della Bella"],["设计者","Jean Desmarets de Saint-Sorlin"],["委托者","Cardinal Jules Mazarin"],["献予","Louis XIV"]]],
+  [2,"游戏钱袋","Gaming Purse","17世纪晚期","法国","红色丝绒、银线及鎏银线刺绣","2019.283.125",825841,"这类钱袋供法国贵族在玩牌、棋类等娱乐时收纳筹码和钱币。袋口的抽绳便于收拢，底部常饰有主人的徽记，以避免游戏中发生物品归属争议。这件钱袋上的星月纹章，目前尚未确定归属。","6.7 × 12.4 × 12.4 cm",[["数量","1件"]]],
+  [3,"一对正在打牌的人与女仆","A Couple Playing Cards, with a Serving Woman","约1665—1675年","荷兰","布面油画","1975.1.143",459085,"一对男女坐在桌边打牌，一名女仆站在旁边，手持器皿。玩家与服务者分处画面不同位置，呈现家庭娱乐与日常服务并存的室内场景。","68.6 × 58.4 cm",[["数量","1幅"],["作者","Pieter de Hooch"]]],
+  [3,"客厅里的纸牌玩家","Card Players in a Drawing Room","约1756—1759年","法国","布面油画","1976.100.8",436230,"画中宾客正在玩当时流行的 Quadrille 牌戏。壁炉旁的黑人青年正俯身添柴；大都会指出，他很可能是一名被奴役的家内仆役。画家创作此画时居住在波尔多，当地是法国奴隶贸易的重要港口。牌桌上的闲暇与壁炉旁的劳动并置，使这幅画也成为观察18世纪法国社会等级与奴隶制背景的窗口。","79.1 × 98.4 cm",[["数量","1幅"],["作者","Pierre Louis Dumesnil the Younger"]]],
+  [3,"一群衣着华丽的人正在打牌","A Group of Elegantly Dressed People Playing Cards","1740—1768年","意大利","雕版版画","56.597.72(1)",814798,"一群衣着华丽的人聚集在牌桌旁。人物的手势、身体姿态与彼此间的注视，呈现了群体牌局中的交流方式与社交礼仪。","20.8 × 33.5 cm",[["数量","1张"],["刻制者","Bartolomeo Crivellari"],["中间绘图者","Sebastiano Gamma"],["原作作者","Nicolo Dell'Abbate"]]],
+  [3,"玩牌的女子","Woman Playing Cards","1770年","法国","蜡笔风格蚀刻版画","53.600.502",821866,"画面将一位手持纸牌的女性置于视觉中心。她独自坐着，手持纸牌，桌面上还放着其他牌。与前一件多人牌局版画并置，可以观察女性玩家如何进入纸牌娱乐的图像表达。","22.8 × 18.6 cm",[["数量","1张"],["刻制者","Gilles Demarteau"],["原作设计者","Charles Nicolas Cochin II"]]],
+  [3,"纸牌玩家","The Card Players","1780—1820年","英国","灰色、黑色墨水晕染，白色水粉提亮","59.23.24",340877,"这幅圆形素描描绘了男女在烛光下围桌打牌的场景。大都会认为，它可能是一幅为书籍插图制作的设计稿，呈现了纸牌娱乐在日常生活与艺术表现中的身影。","直径6.6 cm",[["数量","1幅"],["作者","英国匿名艺术家"]]],
+  [4,"三张同点牌","Le Brelan","1628—1629年","法国","蚀刻与雕版","17.3.1925",418495,"作品以牌局为场景，呈现一名浪子遭一群骗子欺骗的情节。留意桌边人物的动作与彼此关系：牌桌不仅是游戏发生的地方，也可能成为利用他人信任和经验差异谋利的场所。","21.1 × 27.3 cm",[["数量","1张"],["作者","Jacques Callot"]]],
+  [4,"两便士克里比奇牌局","Twopenny Cribbage","1799年创作，1810年再版","英国","手工上色蚀刻版画","1970.541.1",392769,"两位玩家围桌进行克里比奇牌局，画中的对话围绕计分与两便士的输赢展开。作品将日常牌局中的小额赌注转化为幽默场景，也让我们看到金钱如何进入普通人的娱乐活动。","纸张29 × 39.4 cm，版面27 × 35 cm",[["数量","1张"],["刻制者","Thomas Rowlandson"],["原作设计者","George Murgatroyd Woodward"],["出版者","Rudolph Ackermann"]]],
+  [4,"如何拔鹅毛","How to Pluck a Goose","1802年6月10日","英国伦敦","手工上色蚀刻版画","59.533.831",392717,"画中一名年轻军官正与三位经验丰富的年长女性进行 Cassino 牌局。军官成了被「拔毛的鹅」，戴眼镜的女士亮出方块十，取得决定胜负的11点。当时英国的社会礼仪限制女性进入公共赌博场所，却允许她们在私人场合以金钱为赌注。这幅讽刺版画不仅呈现牌局中的经验与利益竞争，也反映了女性参与金钱游戏时所面对的社会规范与评价。","纸张30.7 × 38.5 cm，版面25.2 × 32 cm",[["数量","1张"],["作者","Thomas Rowlandson"],["出版者","Thomas Williamson"]]],
+  [4,"惠斯特牌局","A Real Rubber! At Whist","约1825年","英国","手工上色蚀刻与飞尘腐蚀版画","1970.541.210",392514,"一位女玩家因计算失误而陷入不利局面，正受到搭档责备。她低头查看手牌时，头饰上的羽饰不慎伸进烛火，旁边的青年和仆人却先发现了这一意外。标题中的 Rubber 既指惠斯特牌局中的一轮，也暗含责备与恼人的意味。作品以游戏中的失误和意外制造幽默，呈现输赢如何牵动玩家的情绪。","42.5 × 29 cm",[["数量","1张"],["制作者及出版者","George Hunt"],["原作设计者","M. Egerton"]]]
+].map(([room,name,en,date,place,material,accession,met,story,size,details],index)=>({id:index+1,room,name,en,date,place,material,accession,met,story,size,details}));
 
-const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=5458461c85cc`;
+const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=92c7af0f77c1`;
 const metLink = item => `https://www.metmuseum.org/art-collection/search/${item.met}`;
 const periodRoom = 'https://www.metmuseum.org/about-the-met/collection-areas/the-american-wing/period-rooms/verplanck-room';
-const deckPath = () => 'art-cloisters-full.webp?v=5458461c85cc';
-const silverPath = i => `art-silver-${i+1}.webp?v=5458461c85cc`;
+const deckPath = () => 'art-cloisters-full.webp?v=92c7af0f77c1';
+const silverPath = i => `art-silver-${i+1}.webp?v=92c7af0f77c1`;
 
 function exhibitPreview(id){
   if(id===6)return deckPath();
@@ -353,59 +375,62 @@ function loadExhibitImage(image,id){
 }
 
 const routeNotes = [
-  {title:'跟着一场牌局走',hint:'从纸牌游戏认识近代欧美的社交生活',next:'从桌椅和客厅陈设看起。'},
-  {title:'桌边给谁留座？',hint:'纽约家宅的组合陈列、两用游戏桌、宫廷座椅',next:'去下一厅看看这些桌上会用到哪些牌。'},
-  {title:'一副牌是怎样做成的？',hint:'手绘、印刷与银鎏金纸牌',next:'再去画里看看是谁拿起这些牌。'},
-  {title:'谁在打牌，谁在忙碌？',hint:'从画面里的座次辨认玩家和服务者',next:'下一厅的版画记录了输赢之后的反应。'},
-  {title:'输赢牵涉到什么？',hint:'赌注、经验与讽刺版画',next:'到尾厅用复制牌试一回合。'},
-  {title:'轮到你出牌了',hint:'用复制牌练习 Cassino',next:''}
+  {"title":"纸牌如何连接人与人","paragraphs":["一副纸牌，可以让人们围坐一桌。有人借它消磨闲暇，有人以它款待宾客，也有人在规则与输赢之间展开较量。牌局由此成为相聚、交谈与建立关系的场合。看似寻常的游戏，往往映照着一个时代的生活方式与社会关系。"],"overview":{"title":"纸牌与社交","paragraphs":["纸牌游戏曾经出现在欧洲社会生活的许多场合。从家庭聚会中的消遣，到宾客之间的交往，再到围绕技艺、身份与输赢展开的较量，一副纸牌能够连接不同的人，也能够让我们窥见不同的社会关系。","本次展览以纸牌为线索，探索游戏与社会生活之间的联系。牌桌、座椅、烛台与各式牌具，共同构成了游戏发生的空间；参与者的身份、彼此的关系，以及游戏中的规则、交谈与输赢，则赋予牌局更丰富的社会意义。","沿着四个展厅，观众将从具体的器物、空间与游戏实践出发，了解纸牌如何融入人们的日常生活与社会交往，并进一步思考娱乐活动背后所反映的时代风尚、社交礼仪与身份关系。"]}},
+  {"title":"桌边给谁留座？","paragraphs":["纽约韦普兰克家族传下的牌桌、侧椅和长椅，在这里合为一组。桌角凸出的圆托可放烛台，留出桌面出牌。另一张游戏桌还能摆双陆棋和国际象棋。最后看看为法国圣克卢宫廷游戏厅制作的鎏金扶手椅。同是为游戏添置家具，纽约家宅和法国宫廷各自怎样安排桌边的位置？"],"next":"去下一厅看看这些桌上会用到哪些牌。"},
+  {"title":"纸牌如何被制作、使用与珍藏？","paragraphs":["从手绘、雕版到银鎏金，纸牌的材料、图案与形态不断变化。它们可以是人们手中的游戏工具，也可能成为贵族珍藏的工艺品，甚至被设计成学习地理的教具。展柜末端的钱袋，则让我们看到牌桌上的输赢与筹码。沿展柜观察这些不同用途，再到复制牌桌上找一找修道院博物馆纸牌的四种花色。"],"next":"接下来，走进画中的客厅，看看谁拿起纸牌，又有谁在牌桌旁服务与劳作。"},
+  {"title":"谁在游戏，谁在劳作？","paragraphs":["两幅油画都描绘了牌局，也让牌桌之外的人留在画面中：一幅里，女仆站在一对玩家身旁；另一幅里，客厅中的宾客正在玩当时流行的 Quadrille 牌戏，壁炉旁的黑人青年则俯身照料炉火。","先看谁在出牌，再留意谁在服务、谁在劳作。其他几幅作品则将视线转向群体牌局与女性玩家。通过人物的服饰、姿态、位置与互动，我们可以观察纸牌娱乐中的社交礼仪、性别角色与社会等级。","牌桌周围的不同位置，呈现了怎样的社交关系？"],"next":"下一厅将从牌局的输赢出发，看看竞争、利益与欺诈如何改变游戏的面貌。"},
+  {"title":"输赢牵涉到什么？","paragraphs":["有人为两便士争执，有人利用经验和技巧赢走对手的钱财。法国版画中的牌局骗局，英国讽刺画里的小额赌注与「拔鹅毛」，都让游戏中的利益关系浮出水面。沿着四幅作品，留意玩家如何计算、欺骗和竞争，也看看当时社会如何评价赌博，以及女性在私人牌局中赢钱的行为。最后一幅《惠斯特牌局》则把视线转向输赢带来的情绪与意外。"],"next":"到尾厅用复制牌试一局，亲自体会规则、判断与运气如何影响输赢。"},
+  {"title":""}
 ];
 
-const closingText=[
-  '客厅里的桌椅留出打牌、看牌和交谈的位置。一副牌的材料与做工，也能让来客看见主人的财力和趣味。',
-  '同一桌上，有人来见朋友，有人一心要赢。桌边的人有闲暇出牌，壁炉旁的人仍得照料炉火。今天，我们的游戏又是怎样把人聚到一起的？'
+const closingText = [
+  "客厅里的桌椅安排着打牌、旁观与交谈的位置；纸牌的材料、图案与做工，既服务于游戏，也可能成为收藏品或传播知识的媒介。",
+  "牌桌旁，有人借游戏相聚，有人较量技艺、计算输赢；也有人在一旁观看、服务与劳作。游戏带来闲暇与乐趣，也映照出财富、身份、性别与劳动之间的关系。",
+  "今天，我们又通过怎样的游戏相聚？当我们享受游戏带来的乐趣时，是否也能看见游戏如何塑造人与人之间的关系？"
 ];
+
+const reprise = {title:"回望纸牌与社交", ids:[1,9,13,19]};
 
 const characters = [
-  {name:'艾琳',role:'展厅引导员',outfit:1,room:0,x:1.98,z:-1.48,yaw:-.95,voice:'前面就是客厅。牌桌旁有一把复制侧椅，你可以坐下来，看看桌角摆烛台的位置。'},
-  {name:'客厅里的访客',role:'前来赴约的宾客',outfit:0,room:1,x:9.15,z:-.45,yaw:-Math.PI/2,seated:true,activity:'cards',voice:'要打牌就坐我对面。要是想看一轮，长椅上还有空位。'},
-  {name:'埃莉诺',role:'客厅女主人',outfit:1,room:1,x:10.15,z:-1.39,yaw:-.54,voice:'再来两位客人，长椅上也坐得下。靠出口那把鎏金扶手椅来自宫廷游戏厅，可以对比看看。'},
-  {name:'马丁',role:'制牌匠人',outfit:2,room:2,x:15.08,z:1.37,yaw:0,activity:'work',voice:'这张印纸还没裁开，一眼就能看到整排牌面。回头看看手绘的那副，连同花色的几张牌也能画得各有变化。'},
-  {name:'阿黛尔',role:'在展厅看画的宾客',outfit:5,room:3,x:17.42,z:-7.53,yaw:-2.25,activity:'observe',voice:'油画里穿绿外套的人站在椅背旁。再往左下角看，有个人正忙着照料炉火。'},
-  {name:'朱利安',role:'来试手气的年轻军官',outfit:3,room:4,x:8.11,z:-4.38,yaw:-.45,activity:'observe',voice:'我原以为会算牌就够了。看看《如何拔鹅毛》这几个人，谁看起来更熟悉牌桌上的规矩？'},
-  {name:'亨利',role:'体验牌桌的对手',outfit:4,room:5,x:-.89,z:-7.15,yaw:0,seated:true,activity:'cards',voice:'先试一手。你要是拿到八，桌上的五和三可以一起收走。'}
+  {name:'艾琳',role:'展厅引导员',outfit:1,room:0,x:1.98,z:-1.48,yaw:-.95,voice:"欢迎来到展览。接下来的四个展厅，将带你走近纸牌进入日常生活的不同方式。参观时，不妨留意牌具之外的桌椅、陈设与人物活动。它们同样讲述着一场牌局如何发生，以及参与者如何借此相聚、交谈和建立关系。请从前方开始你的探索。"},
+  {name:'客厅里的访客',role:'前来赴约的宾客',outfit:0,room:1,x:9.15,z:-.45,yaw:-Math.PI/2,seated:true,activity:'cards',voice:"要打牌就坐我对面。要是想看一轮，长椅上还有空位。"},
+  {name:'埃莉诺',role:'客厅女主人',outfit:1,room:1,x:10.15,z:-1.39,yaw:-.54,voice:"再来两位客人，长椅上也坐得下。靠出口那把鎏金扶手椅来自宫廷游戏厅，可以对比看看。"},
+  {name:'马丁',role:'制牌匠人',outfit:2,room:2,x:15.08,z:1.37,yaw:0,activity:'work',voice:"你看，这一整张印纸还没裁开，牌面已经排好了。木版刻好后，可以把图案印到纸上，再裁成单张；和逐张手绘相比，这样更便于重复制作。等会儿到复制牌桌上，也可以找找那套手绘纸牌的四种花色。"},
+  {name:'阿黛尔',role:'在展厅看画的宾客',outfit:5,room:3,x:17.42,z:-7.53,yaw:-2.25,activity:'observe',voice:"先看看画面中央穿绿外套的人，他站在牌桌旁；再把目光移到左下角，那里有一位黑人青年正俯身照料壁炉。大都会指出，这名青年很可能是一名被奴役的家内仆役。牌桌上的闲暇与壁炉边的劳动，就发生在同一间客厅里。"},
+  {name:'朱利安',role:'来试手气的年轻军官',outfit:3,room:4,x:8.11,z:-4.38,yaw:-.45,activity:'observe',voice:"我原以为凭一点牌技就能赢，没想到这几位女士比我老练得多。尤其戴眼镜的那位，亮出的方块十似乎正是制胜的关键。看来，牌桌上的经验可比我想的更重要。"},
+  {name:'亨利',role:'体验牌桌的对手',outfit:4,room:5,x:-.89,z:-7.15,yaw:0,seated:true,activity:'cards',voice:"轮到你了。你手里的八可以收走桌上的五和三，因为它们相加正好是八。试试看？"}
 ];
 
-const seatConversations={
+const seatConversations = {
   2:[
-    ['客厅里的访客','你坐这儿正好。桌角伸出来的那一小块，可以放烛台，出牌的地方就腾出来了。'],
-    ['你','长椅离桌子有段距离。从那里也能打牌吗？'],
-    ['客厅里的访客','坐这把侧椅，伸手就够得到牌。坐在长椅上，更方便看别人出牌，顺便聊上几句。']
+    ["客厅里的访客","坐在这把侧椅上，伸手就能取到牌。你看，牌桌四角的圆形凸起可以放烛台，桌面上的椭圆形凹槽则用来放筹码。"],
+    ["你","原来桌子的形状和细节，都是围绕牌局设计的。"],
+    ["客厅里的访客","没错。灯光、筹码和玩家的位置都有安排，家具也就成了社交活动的一部分。"]
   ],
   3:[
-    ['埃莉诺','你坐在长椅上，能看见桌边的人往哪儿出牌吗？'],
-    ['你','看得见桌面。我伸手够不到牌，倒是方便和旁边的人说话。'],
-    ['埃莉诺','我们把牌桌和座椅一起摆出来，你就能看见同一间客厅怎样给玩家和来客留位置。']
+    ["埃莉诺","这张长椅的靠背较高、扶手较低，可以让两位或更多客人并坐。"],
+    ["你","所以，不是每个人都要坐到牌桌边，才能参与聚会。"],
+    ["埃莉诺","正是。有人出牌，有人观看，也有人在一旁交谈。牌桌是聚会的中心，却不是客厅里唯一发生交往的地方。"]
   ],
   5:[
-    ['展厅引导员','坐稳后，看看这把复制椅的扶手和靠背，再想想客厅那把没有扶手的侧椅。'],
-    ['你','两把椅子都可以摆在游戏桌边。这把的扶手和靠背装饰多得多。'],
-    ['展厅引导员','原椅是 1788 年为法国圣克卢的宫廷游戏厅制作的。鎏金木雕和丝绸，也让这间宫廷游戏厅有了自己的陈设风格。']
+    ["埃莉诺","坐在这里，看看扶手、靠背和鎏金雕饰。它和客厅里的侧椅很不一样。"],
+    ["你","它也是围着牌桌摆放的吗？"],
+    ["埃莉诺","这把椅子来自法国圣克卢宫的国王游戏厅。这样的正式扶手椅通常沿墙摆放，与长椅等家具一起布置游戏厅。它也让我们看到，宫廷里的游戏空间有着不同于家庭客厅的陈设方式。"]
   ]
 };
 
 const detailNotes = {
-  1:[['伸出桌角','看桌面角部突出的圆形平面。摆开牌局时，这里可以安放烛台。',.51,.37,1.8],['桌腿与脚部','留意向外弯曲的桌腿与脚部雕刻，纽约制作的牌桌把结构和装饰做在同一根桌腿上。',.32,.77,2]],
-  2:[['椅背','沿两侧木框往上看，再看看中间镂空的背板。',.51,.34,2],['座面','试比较座面的轮廓与扶手椅。侧椅没有向两侧展开的扶手。',.51,.60,1.9]],
-  3:[['长椅靠背','靠背和长座面的搭配容纳多位客人，可以和同厅的单人侧椅对看。',.52,.45,1.75]],
-  4:[['桌缘与层叠结构','这张纽约两用游戏桌有可转换的桌面。上层有双陆棋与棋盘图案，下层覆呢，可供纸牌游戏。',.50,.36,1.8]],
-  5:[['鎏金框架','留意靠背、扶手和腿部的鎏金木雕，并与纽约家庭客厅的木色家具比较。',.48,.38,2.1]],
-  12:[['牌桌','先看坐在桌边的人，再留意身后站立的人。',.44,.57,1.85]],
-  13:[['桌边的牌局','留意坐在绿色牌桌旁的人，也看看站在椅背旁穿绿外套的宾客。',.68,.57,1.9],['壁炉旁的人','画面左下角，一名黑人青年正在照料炉火。大都会艺术博物馆认为他很可能处于被奴役状态。',.22,.67,2.3]],
-  19:[['桌前的年轻人','先辨认穿军装的年轻玩家，看看他的表情和姿态。',.40,.54,1.7],['对手与围观者','比较其他玩家的视线与动作。版画题名里的“拔鹅毛”讽刺以经验占便宜。',.68,.52,1.7]]
+  1:[['伸出桌角',"桌角伸出的圆托可以安放烛台，使光线靠近玩家，又给出牌留出桌面。",.51,.37,1.8],['桌腿与脚部',"桌角伸出的圆托可以安放烛台，使光线靠近玩家，又给出牌留出桌面。",.32,.77,2]],
+  2:[['椅背',"留意这把椅子饱满的座面轮廓和镂空椅背。",.51,.34,2],['座面',"留意这把椅子饱满的座面轮廓和镂空椅背。",.51,.60,1.9]],
+  3:[['长椅靠背',"高靠背与低扶手让两人或更多人并坐。",.52,.45,1.75]],
+  4:[['桌缘与层叠结构',"翻看上层桌面，能找到镶嵌的双陆棋和国际象棋棋盘。",.50,.36,1.8]],
+  5:[['鎏金框架',"今天可见的金色织锦为后配，椅架的胡桃木雕刻经鎏金处理。",.48,.38,2.1]],
+  12:[['牌桌',"一对男女坐在桌边打牌，一名女仆站在旁边，手持器皿。",.44,.57,1.85]],
+  13:[['桌边的牌局',"画中宾客正在玩当时流行的 Quadrille 牌戏。",.68,.57,1.9],['壁炉旁的人',"壁炉旁的黑人青年正俯身添柴；大都会指出，他很可能是一名被奴役的家内仆役。",.22,.67,2.3]],
+  19:[['桌前的年轻人',"画中一名年轻军官正与三位经验丰富的年长女性进行 Cassino 牌局。",.40,.54,1.7],['对手与围观者',"军官成了被「拔毛的鹅」，戴眼镜的女士亮出方块十，取得决定胜负的11点。",.68,.52,1.7]]
 };
 
-return {rooms,outfits,exhibits,imagePath,metLink,periodRoom,deckPath,silverPath,exhibitPreview,loadExhibitImage,routeNotes,closingText,characters,seatConversations,detailNotes};
+return {rooms,outfits,exhibits,imagePath,metLink,periodRoom,deckPath,silverPath,exhibitPreview,loadExhibitImage,routeNotes,closingText,reprise,characters,seatConversations,detailNotes};
 })();
 const Games = (() => {
 
@@ -971,7 +996,7 @@ function trappolaGame(parent,onComplete,onBack){
 return {startTrappola,legalTrappolaCards,scoreTrappolaTrick,playTrappolaCard,trappolaGame};
 })();
 const {trappolaGame}=Trappola;
-const {rooms,outfits,exhibits,metLink,periodRoom,routeNotes,characters,closingText,seatConversations,exhibitPreview,loadExhibitImage}=Exhibition;
+const {rooms,outfits,exhibits,metLink,periodRoom,routeNotes,characters,closingText,seatConversations,exhibitPreview,loadExhibitImage,reprise}=Exhibition;
 const {memoryGame,cassinoGame}=Games;
 const {inspectDeck,mountImageInspector}=Inspect;
 
@@ -1044,7 +1069,7 @@ async function setupWorld(){
     // Let the entry button and loading panel paint before initializing WebGL.
     await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
     if(!loadingWorld)return;
-    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=5458461c85cc');
+    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=92c7af0f77c1');
     if(!loadingWorld)return;
     const destination=tour.room,visited=tour.visited;
     world=createMuseum($('#scene'),update,activate,()=>announce('自由环视已开启，光标靠画面左右边缘可继续转头'),{touch:touchTour,onContextLost:()=>floorTour()});
@@ -1073,10 +1098,12 @@ function openPanel(){
   dialog.classList.add('panel-fallback');scrim.hidden=false;
   $('#close-panel').focus({preventScroll:true});
 }
-function show(kicker,title,kind){
+function show(kicker,title,kind,subtitle=''){
   closePreview?.();closePreview=null;
   dialog.dataset.panel=kind;
+  dialog.classList.remove('closing-room');
   $('#panel-kicker').textContent=kicker;$('#panel-title').textContent=title;
+  const subtitleLine=$('#panel-subtitle');subtitleLine.textContent=subtitle;subtitleLine.hidden=!subtitle;
   body.textContent='';
   if(!panelOpen())openPanel();
   dialog.scrollTop=0;
@@ -1118,7 +1145,7 @@ function go(index){
 function wardrobe(){
   const initial=!entered;let selected=role;
   show('更衣处',initial?'选择参观角色':'更换参观角色','wardrobe');
-  body.innerHTML='<p class="lead">选一套以 18 世纪衣着为灵感的服装。</p><div class="roles"></div><p id="role-lens"></p><div class="panel-actions"></div>';
+  body.innerHTML='<p class="lead">选一套以 18 世纪衣着为灵感的服装。</p><div class="roles"></div><div class="panel-actions"></div>';
   const cards=body.querySelector('.roles'),figures=[];
   outfits.forEach((outfit,i)=>{
     const card=button(' ',()=>select(i),'role');card.setAttribute('aria-pressed','false');
@@ -1126,7 +1153,7 @@ function wardrobe(){
     card.style.setProperty('--role-color',`#${outfit.coat.toString(16).padStart(6,'0')}`);
     cards.append(card);figures.push(card.querySelector('canvas'));
   });
-  const select=i=>{selected=i;[...cards.children].forEach((card,n)=>card.setAttribute('aria-pressed',String(n===i)));$('#role-lens').textContent=outfits[i].lens;};
+  const select=i=>{selected=i;[...cards.children].forEach((card,n)=>card.setAttribute('aria-pressed',String(n===i)));};
   select(role);
   if(previewOutfits&&previewOutfits(figures))for(const figure of figures)figure.hidden=false;
   const actions=body.querySelector('.panel-actions');
@@ -1143,7 +1170,8 @@ function guide(){
   const list=body.querySelector('.gallery-route');
   rooms.forEach((r,i)=>{
     const row=document.createElement('li');
-    const b=button('',()=>go(i),'rail-stop');b.innerHTML=`<span>${r.stage}</span><strong>${r.name}</strong><small>${routeNotes[i].hint}</small>`;
+    const b=button('',()=>go(i),'rail-stop'),subtitle=routeNotes[i].title;
+    b.innerHTML=`<span>${r.stage}</span><strong>${r.name}</strong>${subtitle?`<small>${subtitle}</small>`:''}`;
     if(tour.room===i&&entered)b.setAttribute('aria-current','step');
     row.append(b);list.append(row);
   });
@@ -1166,8 +1194,9 @@ function tile(item,action){
 }
 function art(id,back){
   const item=exhibits[id-1];examined.add(id);
-  show(`${rooms[item.room].stage} · ${rooms[item.room].name}`,item.name,'art');
-  body.innerHTML=`<div class="art-grid"><section class="image-inspector" aria-label="查看馆藏图像"></section><div><p class="lead" lang="en">${item.en}</p><p>${item.story}</p><dl class="meta"><dt>年代</dt><dd>${item.date}</dd><dt>地区</dt><dd>${item.place}</dd><dt>材质</dt><dd>${item.material}</dd><dt>尺寸</dt><dd>${item.size}</dd><dt>馆藏编号</dt><dd>${item.accession}</dd></dl><p><a href="${metLink(item)}" target="_blank" rel="noopener">大都会艺术博物馆馆藏页</a></p><div class="panel-actions"></div></div></div>`;
+  show(`${rooms[item.room].stage} · ${rooms[item.room].name}`,item.name,'art',item.en);
+  const metadata=[['年代',item.date],['地区',item.place],['材质',item.material],['尺寸',item.size],...item.details,['馆藏编号',item.accession]];
+  body.innerHTML=`<div class="art-grid"><section class="image-inspector" aria-label="查看馆藏图像"></section><div class="art-copy"><p class="art-story">${item.story}</p><dl class="meta">${metadata.map(([name,value])=>`<dt>${name}</dt><dd>${value}</dd>`).join('')}</dl><p><a href="${metLink(item)}" target="_blank" rel="noopener">大都会艺术博物馆馆藏页</a></p><div class="panel-actions"></div></div></div>`;
   mountImageInspector(body.querySelector('.image-inspector'),item);
   const actions=body.querySelector('.panel-actions');
   const pickUp=id===6||id===9?()=>deck(id,()=>art(id,back)):()=>held(item,()=>art(id,back));
@@ -1197,13 +1226,21 @@ function held(item,back){
   }
   actions.append(button('放回藏品',back,'gold'));
 }
-function roomPanel(index){
-  const room=rooms[index],note=routeNotes[index],items=exhibits.filter(item=>item.room===index);
-  show(room.stage,room.name,'room');
-  const essay=index===5?closingText.map(text=>`<p>${text}</p>`).join(''):`<h3 class="room-essay">${note.title}</h3><p class="lead">${room.intro}</p>`;
-  body.innerHTML=`${essay}${note.next?`<p class="route-transition">${note.next}</p>`:''}${index===1?`<p><a href="${periodRoom}" target="_blank" rel="noopener">查看大都会的韦普兰克历史房间</a></p>`:''}<div class="panel-actions"></div>`;
+const prose=paragraphs=>paragraphs.map(text=>`<p>${text}</p>`).join('');
+function roomPanel(index,overviewFirst=false){
+  const room=rooms[index],note=routeNotes[index];
+  show(room.stage,overviewFirst?note.overview.title:room.name,'room');
+  if(index===5)dialog.classList.add('closing-room');
+  const intro=index===5?prose(closingText):`<h3 class="room-essay">${note.title}</h3>${prose(note.paragraphs)}`;
+  const overview=note.overview?`<section class="exhibition-overview"><h3 class="room-essay">${note.overview.title}</h3>${prose(note.overview.paragraphs)}</section>`:'';
+  body.innerHTML=`<div class="room-copy">${overviewFirst?prose(note.overview.paragraphs):intro+overview}${note.next?`<p class="route-transition">${note.next}</p>`:''}</div>${index===1?`<p><a href="${periodRoom}" target="_blank" rel="noopener">查看大都会的韦普兰克历史房间</a></p>`:''}<div class="panel-actions"></div>`;
+  const items=index===5?reprise.ids.map(id=>exhibits[id-1]):exhibits.filter(item=>item.room===index);
   if(items.length){
     const grid=document.createElement('div');grid.className='catalog-grid';
+    if(index===5){
+      const heading=document.createElement('h3');heading.className='room-essay recap-heading';heading.textContent=reprise.title;
+      body.insertBefore(heading,body.querySelector('.panel-actions'));grid.classList.add('recap-grid');
+    }
     for(const item of items)grid.append(tile(item,()=>art(item.id,()=>roomPanel(index))));
     body.insertBefore(grid,body.querySelector('.panel-actions'));
   }
@@ -1306,7 +1343,9 @@ function flipTable(){
 function character(id){
   const person=characters[id],visitor=outfits[role];metPeople.add(id);
   show('展厅里的虚构人物',person.name,'character');
-  body.innerHTML=`<p class="character-role">${person.role}</p><blockquote>${person.voice}</blockquote><section class="visitor-role"><strong>${visitor.name}的观察提示</strong><p>${visitor.lens}</p></section><div class="panel-actions"></div>`;
+  const guidance=person.room===0?`<p class="character-role">${person.role}</p>`:'';
+  const observation=person.room===0?`<section class="visitor-role"><strong>${visitor.name}的观察提示</strong><p>${visitor.lens}</p></section>`:'';
+  body.innerHTML=`${guidance}<blockquote>${person.voice}</blockquote>${observation}<div class="panel-actions"></div>`;
   const actions=body.querySelector('.panel-actions');
   if(person.room===1)actions.append(button('在侧椅上坐下',()=>seat(2),'gold'));
   if(person.room===2)actions.append(button('拿起纸牌',()=>deck(),'gold'));
@@ -1317,7 +1356,7 @@ function character(id){
 }
 function summary(){
   show('尾厅 · 一局结束之后','你的参观记录','summary');
-  body.innerHTML=`<p class="lead">你走过 ${entered?tour.visited.size:0} / 6 个展区，看过 ${examined.size} / 20 件（套）展品，遇见 ${metPeople.size} 位展场人物，完成 ${played.size} / 3 项纸牌体验。</p><p>${rooms[5].intro}</p><div class="panel-actions"></div>`;
+  body.innerHTML=`<p class="lead">你走过 ${entered?tour.visited.size:0} / 6 个展区，看过 ${examined.size} / 20 件（套）展品，遇见 ${metPeople.size} 位展场人物，完成 ${played.size} / 3 项纸牌体验。</p><div class="room-copy">${prose(closingText)}</div><div class="panel-actions"></div>`;
   body.querySelector('.panel-actions').append(button('打开参观路线',guide),button('玩花色配对',memory),button('打一局 Cassino',cassino,'gold'));
 }
 function help(){
@@ -1328,10 +1367,11 @@ function help(){
 function activate(spot){
   if(!spot)return;
   if(spot.type==='art'){
-    if(spot.id===6||spot.id===9)deck(spot.id);else art(spot.id);
+    if(spot.zone!==5&&(spot.id===6||spot.id===9))deck(spot.id);else art(spot.id);
     return;
   }
   if(spot.type==='room'){roomPanel(spot.id);return;}
+  if(spot.type==='overview'){roomPanel(0,true);return;}
   if(spot.type==='npc'){character(spot.id);return;}
   ({wardrobe,memory,cassino,timeline})[spot.type]?.();
 }
