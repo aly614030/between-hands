@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import { rooms, outfits, exhibits, exhibitPreview, characters, closingText, routeNotes, reprise } from './exhibition.js?v=92c7af0f77c1';
+import { rooms, outfits, exhibits, exhibitPreview, characters, closingText, routeNotes, reprise } from './exhibition.js?v=5bf97e8067cd';
 
 const woodColors = [0x5f3823,0x3b2116,0x9a632e];
 const v = (x,y,z) => new T.Vector3(x,y,z);
@@ -178,7 +178,7 @@ function wrappedRows(ctx,text,maxWidth){
   if(line)rows.push(line);
   return rows;
 }
-function wallCopy(g,x,y,z,yaw,w,h,title,paragraphs,{subtitle='',next='',prominent=false}={}) {
+function wallCopy(g,x,y,z,yaw,w,h,title,paragraphs,{subtitle='',next='',prominent=false,centerHeading=false}={}) {
   const density=500,c=canvas(Math.round(w*density),Math.round(h*density)),ctx=c.getContext('2d');
   const mx=Math.round(c.width*.055),available=c.width-mx*2;
   const titleSize=Math.min(prominent?126:101,Math.round(c.height*.55));
@@ -187,11 +187,13 @@ function wallCopy(g,x,y,z,yaw,w,h,title,paragraphs,{subtitle='',next='',prominen
   const bodyTop=ruleY+24;
   const blocks=next?[...paragraphs,next]:paragraphs;
   ctx.textBaseline='top';
-  ctx.textAlign=blocks.length?'left':'center';
-  ctx.fillStyle='#fff1d0';fittedText(ctx,title,blocks.length?mx:c.width/2,top,titleSize,available,'700',serif);
+  const centered=centerHeading||!blocks.length,headingX=centered?c.width/2:mx;
+  ctx.textAlign=centered?'center':'left';
+  ctx.fillStyle='#fff1d0';fittedText(ctx,title,headingX,top,titleSize,available,'700',serif);
   if(subtitle){
-    ctx.fillStyle='#e5c791';fittedText(ctx,subtitle,mx,top+titleSize+10,subtitleSize,available,'600',sans);
+    ctx.fillStyle='#e5c791';fittedText(ctx,subtitle,headingX,top+titleSize+10,subtitleSize,available,'600',sans);
   }
+  ctx.textAlign='left';
   if(blocks.length){ctx.fillStyle='#d1ab69';ctx.fillRect(mx,ruleY,Math.min(120,available*.25),3);}
   let size=prominent?65:60,rows;
   do{
@@ -747,11 +749,11 @@ export function createMuseum(container,onState,onPick=()=>{},onLookFallback=()=>
     spot(5,'art',id,x,-3.86,exhibits[id-1].name,[x,1.66,-3.20,.45]);
   }
 
-  const guides=[['east',2.05,1.45,1.97,2.01],['south',-.25,3.35,1.93,2.05],['east',.12,5.30,1.45,2.28],['south',-2.57,2.44,1.98,2.02],['south',-2.11,2.73,1.98,2.02],['north',-.05,6.52,1.91,2.05]];
+  const guides=[['north',-.05,4.80,1.76,2.08],['south',-.25,3.35,1.93,2.05],['east',.12,5.30,1.45,2.28],['south',-2.57,2.44,1.98,2.02],['south',-2.11,2.73,1.98,2.02],['north',-.05,6.52,1.91,2.05]];
   guides.forEach(([side,offset,w,h,height],i)=>{
     const {x,z,yaw,width}=guidePlacement(i,side,offset,w);
     const note=routeNotes[i],paragraphs=i===5?closingText:note.paragraphs;
-    wallCopy(architecture,x,height,z,yaw,width,h,rooms[i].name,paragraphs,{subtitle:note.title,next:note.next,prominent:i===0||i===5});
+    wallCopy(architecture,x,height,z,yaw,width,h,rooms[i].name,paragraphs,{subtitle:note.title,next:note.next,prominent:i===0||i===5,centerHeading:i===0});
     spot(i,'room',i,x+Math.sin(yaw)*1.03,z+Math.cos(yaw)*1.03,i===5?'读展览结语':'读本厅导言',[x,height-.095,z,i===5?1.1:.54]);
   });
   const overview=routeNotes[0].overview;
