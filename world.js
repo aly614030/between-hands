@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import { rooms, outfits, exhibits, exhibitPreview, characters, closingText } from './exhibition.js?v=71ab82d0332c';
+import { rooms, outfits, exhibits, exhibitPreview, characters, closingText } from './exhibition.js?v=5458461c85cc';
 
 const woodColors = [0x5f3823,0x3b2116,0x9a632e];
 const v = (x,y,z) => new T.Vector3(x,y,z);

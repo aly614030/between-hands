@@ -127,6 +127,28 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
 [data-panel=cassino] .game-status:empty,[data-panel=cassino] .cassino-match:empty{display:none}
 [data-panel=cassino] .panel-actions{margin-top:10px}
 
+.trappola-entry{margin-bottom:12px}
+.trappola-lesson{border-left:2px solid var(--gold);background:#dcc07d12;padding:10px 14px;margin:12px 0}
+#panel-body .trappola-lesson p{margin:4px 0 0}
+.trappola-table{background:radial-gradient(ellipse,#4d464b,#2c2932)}
+.trappola-board{display:flex;flex-wrap:wrap;gap:8px 16px;min-height:32px}
+.trappola-board>div{display:grid;gap:3px;justify-items:start}
+.trappola-hand{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.trappola-card{display:block;min-width:0;padding:3px;border:1px solid #c7b990;border-radius:5px;background:#252326;color:var(--ink);text-align:center}
+.trappola-board .trappola-card{width:68px}
+.trappola-face{display:block;width:100%;position:relative;overflow:hidden;aspect-ratio:108/190;border-radius:2px;background:#d0c6b4}
+.trappola-face img{position:absolute;max-width:none;display:block;pointer-events:none}
+.trappola-caption{display:block;padding:5px 0 2px;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+button.trappola-card:hover:not([aria-disabled]){border-color:var(--gold);background:#55442e}
+button.trappola-card[aria-disabled=true]{opacity:.5;cursor:default}
+.trappola-hand-label{margin:10px 0 6px}
+.trappola-tally:empty,[data-panel=trappola] .game-status:empty{display:none}
+@media(max-width:660px){
+  .trappola-hand{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .trappola-board .trappola-card{width:54px}
+  .trappola-board>div .game-label,.trappola-caption{font-size:11px}
+}
+
 #museum:not(.entered){overflow:auto;background:#1c1611}
 #museum:not(.entered) .topbar{background:none}
 #cover{
@@ -230,15 +252,15 @@ dialog{margin:auto;background:#20241eee;color:var(--ink);border:1px solid #d2ad6
       <section class="cover-gallery" aria-label="油画画廊">
         <div class="cover-window" id="cover-window"><div class="cover-rail">
           <figure class="cover-painting">
-            <div class="cover-frame"><img id="cover-art" src="art-13.webp?v=71ab82d0332c" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
+            <div class="cover-frame"><img id="cover-art" src="art-13.webp?v=5458461c85cc" width="1650" height="1322" fetchpriority="high" alt="法国客厅里，几位宾客围着绿色牌桌，另一人在壁炉旁照料炉火。"></div>
             <figcaption><button data-cover-art="13" type="button">《客厅里的纸牌玩家》</button><span>小皮埃尔·路易·迪梅尼尔，约 1756–1759 年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-12.webp?v=71ab82d0332c" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
+            <div class="cover-frame"><img src="art-12.webp?v=5458461c85cc" decoding="async" alt="明亮的荷兰室内，一对男女相对而坐，身旁站着端盘的女子。"></div>
             <figcaption><button data-cover-art="12" type="button">《一对正在打牌的人与女仆》</button><span>彼得·德·霍赫，约 1665–1675 年</span></figcaption>
           </figure>
           <figure class="cover-painting">
-            <div class="cover-frame"><img src="art-cover-leisure.webp?v=71ab82d0332c" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
+            <div class="cover-frame"><img src="art-cover-leisure.webp?v=5458461c85cc" width="830" height="680" decoding="async" alt="窗外的日光照进一间陈设华丽的客厅，宾客围桌交谈。"></div>
             <figcaption><a href="https://www.metmuseum.org/art/collection/search/459086" target="_blank" rel="noopener">《雅室闲暇》</a><span>彼得·德·霍赫，约 1663–1665 年</span></figcaption>
           </figure>
         </div></div>
@@ -315,11 +337,11 @@ const exhibits = [
   [4,'惠斯特牌局','A Real Rubber! At Whist','约 1825 年','英国','手工上色蚀刻与飞尘腐蚀版画','1970.541.210',392514,'George Hunt 据 M. Egerton 的设计刻制。看一看玩家们的面部表情和动作，牌局也是情绪与幽默的来源。','42.5 × 29 cm']
 ].map(([room,name,en,date,place,material,accession,met,story,size],index)=>({id:index+1,room,name,en,date,place,material,accession,met,story,size}));
 
-const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=71ab82d0332c`;
+const imagePath = id => `art-${String(id).padStart(2,'0')}.webp?v=5458461c85cc`;
 const metLink = item => `https://www.metmuseum.org/art-collection/search/${item.met}`;
 const periodRoom = 'https://www.metmuseum.org/about-the-met/collection-areas/the-american-wing/period-rooms/verplanck-room';
-const deckPath = () => 'art-cloisters-full.webp?v=71ab82d0332c';
-const silverPath = i => `art-silver-${i+1}.webp?v=71ab82d0332c`;
+const deckPath = () => 'art-cloisters-full.webp?v=5458461c85cc';
+const silverPath = i => `art-silver-${i+1}.webp?v=5458461c85cc`;
 
 function exhibitPreview(id){
   if(id===6)return deckPath();
@@ -630,6 +652,18 @@ function originalCard(silver,row,column){
   return {source:deckPath(),x:columns[column]+[5,2,0,-2][row],y:rows[row]+(column-6)*[0,-.15,0,-.9][row],w:134,h:254,atlasW:1920,atlasH:1255};
 }
 
+function paintCard(target,{source,x,y,w,h,atlasW,atlasH}){
+  if(target.getAttribute('src')!==source)target.src=source;
+  target.style.width=`${atlasW/w*100}%`;
+  target.style.height=`${atlasH/h*100}%`;
+  target.style.left=`${-(x-w/2)/w*100}%`;
+  target.style.top=`${-(y-h/2)/h*100}%`;
+}
+
+function paintSilverCard(target,suit,rank){
+  paintCard(target,originalCard(true,suit,rank));
+}
+
 function action(label,handler,className='quiet'){
   const button=document.createElement('button');button.type='button';button.textContent=label;button.className=className;button.addEventListener('click',handler);return button;
 }
@@ -667,10 +701,7 @@ function inspectDeck(parent,silver=false){
   });
   parent.querySelector('.deck-steps').append(action('上一张',()=>choose(selected-1)),action('下一张',()=>choose(selected+1)));
   function setFace(target,row,column){
-    const {source,x,y,w,h,atlasW,atlasH}=originalCard(silver,row,column);
-    if(target.getAttribute('src')!==source)target.src=source;
-    target.style.width=`${atlasW/w*100}%`;target.style.height=`${atlasH/h*100}%`;
-    target.style.left=`${-(x-w/2)/w*100}%`;target.style.top=`${-(y-h/2)/h*100}%`;
+    paintCard(target,originalCard(silver,row,column));
   }
   function render(){
     const row=Math.floor(selected/13),column=selected%13,rank=displayedRanks[column],suit=displayedSuits[row];
@@ -734,8 +765,212 @@ function mountImageInspector(parent,item){
   render();
 }
 
-return {inspectDeck,mountImageInspector};
+return {silverSuits,silverRanks,paintSilverCard,inspectDeck,mountImageInspector};
 })();
+const Trappola = (() => {
+const {paintSilverCard,silverRanks,silverSuits}=Inspect;
+
+const ranks=[1,6,7,8,9,10,11,12,0];
+const points={0:6,12:5,11:4,10:3};
+const tricksPerHand=9;
+
+function card(suit,rank){return {suit,rank,id:`${suit}-${rank}`};}
+function name({suit,rank}){return `${silverSuits[suit]} ${silverRanks[rank]}`;}
+function value(card){return points[card.rank]??0;}
+function strength(card){return ranks.indexOf(card.rank);}
+
+function startTrappola(random=Math.random){
+  const deck=silverSuits.flatMap((_,suit)=>ranks.map(rank=>card(suit,rank)));
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  // Each player receives one batch of five and one of four. The stock stays aside.
+  const hands=[deck.slice(0,5).concat(deck.slice(10,14)),deck.slice(5,10).concat(deck.slice(14,18))];
+  for(const hand of hands)hand.sort((a,b)=>a.suit-b.suit||strength(b)-strength(a));
+  return {hands,turn:0,lead:null,last:null,completed:0,scores:[0,0],ended:false};
+}
+
+function legalTrappolaCards(hand,leadCard){
+  const matching=leadCard?hand.filter(card=>card.suit===leadCard.suit):[];
+  return matching.length?matching:hand;
+}
+
+function scoreTrappolaTrick(lead,reply,final){
+  const replyWins=reply.suit===lead.suit&&strength(reply)>strength(lead);
+  const winningCard=replyWins?reply:lead;
+  const cardPoints=value(lead)+value(reply);
+  const bonus=(final?6:0)+(winningCard.rank===1?(final?20:10):0);
+  return {replyWins,winningCard,cardPoints,bonus,total:cardPoints+bonus};
+}
+
+function playTrappolaCard(state,id){
+  if(state.ended)return false;
+  const who=state.turn,hand=state.hands[who];
+  const chosen=legalTrappolaCards(hand,state.lead?.card).find(card=>card.id===id);
+  if(!chosen)return false;
+  hand.splice(hand.indexOf(chosen),1);
+  if(!state.lead){
+    state.lead={who,card:chosen};state.turn=1-who;
+  }else{
+    state.completed++;
+    const final=state.completed===tricksPerHand;
+    const score=scoreTrappolaTrick(state.lead.card,chosen,final);
+    const winner=score.replyWins?who:state.lead.who;
+    state.scores[winner]+=score.total;
+    state.last={cards:[state.lead,{who,card:chosen}],winner,...score};
+    state.lead=null;state.turn=winner;state.ended=final;
+  }
+  return true;
+}
+
+function computerCard(state){
+  const hand=state.hands[1],lead=state.lead?.card,cards=legalTrappolaCards(hand,lead);
+  const cheapest=(a,b)=>value(a)-value(b)||strength(a)-strength(b);
+  if(lead){
+    const winners=cards.filter(card=>scoreTrappolaTrick(lead,card,false).replyWins);
+    return [...(winners.length?winners:cards)].sort(cheapest)[0];
+  }
+  return [...cards].sort((a,b)=>strength(b)-strength(a))[0];
+}
+
+const lessons=[
+  {title:'有同花色，就跟花色',text:'电脑先出剑 8。选一张既能跟剑、又能赢下这一轮的牌。',
+    lead:card(1,7),hand:[card(1,6),card(1,9),card(2,12)],answer:'1-9',
+    feedback:'剑 10 比剑 8 大，你拿走这两张牌。手里有剑时，杯王再大也不能出。'},
+  {title:'没有同花色，可以垫牌',text:'电脑还是先出剑 8。这次你没有剑。试着丢掉一张 0 分牌，留下值 6 分的杯 1。',
+    lead:card(1,7),hand:[card(2,0),card(3,6)],answer:'3-6',
+    feedback:'钱币 7 可以垫出去。它和首出的剑花色不同，这轮仍由剑 8 赢。'},
+  {title:'用最小的 2 赢最后一轮',text:'现在只剩最后一轮，由你先出。打出权杖 2，看看电脑没有权杖时会发生什么。',
+    hand:[card(0,1)],answer:'0-1',reply:card(1,6),
+    feedback:'电脑垫了剑 7，权杖 2 赢下最后一轮。末轮 6 分，加上末轮用 2 获胜的 20 分，共 26 分。'}
+];
+
+function gameButton(label,action,className='quiet'){
+  const button=document.createElement('button');
+  button.type='button';button.className=className;button.textContent=label;
+  button.addEventListener('click',action);return button;
+}
+
+function cardTile(card,action,playable=true){
+  const label=`${name(card)}，牌分 ${value(card)}`;
+  const tile=action?gameButton('',action,'trappola-card'):document.createElement('div');
+  tile.className='trappola-card';tile.dataset.suit=card.suit;
+  if(action){
+    tile.setAttribute('aria-label',`打出${label}`);
+    if(!playable){tile.setAttribute('aria-disabled','true');tile.tabIndex=-1;}
+  }
+  const frame=document.createElement('span'),image=document.createElement('img'),caption=document.createElement('span');
+  frame.className='trappola-face';image.alt='';image.draggable=false;
+  paintSilverCard(image,card.suit,card.rank);frame.append(image);
+  caption.className='trappola-caption';caption.textContent=name(card);
+  tile.append(frame,caption);
+  return tile;
+}
+
+function trappolaGame(parent,onComplete,onBack){
+  parent.innerHTML=`<p class="lead">用馆藏银鎏金牌的图像，体验十六世纪已有记载的 Trappola。每轮两人各出一张牌，赢家取走这两张牌。</p>
+    <div class="trappola-lesson"></div><div class="game-heading trappola-tools"></div>
+    <p class="trappola-tally"></p><div class="felt trappola-table"><div class="trappola-board"></div>
+    <p class="game-label trappola-hand-label">你的手牌</p><div class="trappola-hand" role="group" aria-label="你的手牌"></div></div>
+    <p role="status" class="game-status"></p><div class="panel-actions trappola-actions"></div>
+    <details class="rules"><summary>牌序、计分与历史来源</summary>
+    <p>四种花色各用九张牌。从大到小依次是 1、王、骑士、侍从、10、9、8、7、2。每人拿九张，余牌放在一旁。先出决定本轮花色，有同花色必须跟牌，缺该花色才可以出别的牌。首出花色中牌最大的一方赢，并在下一轮先出。</p>
+    <p>收走的 1、王、骑士、侍从分别值 6、5、4、3 分。用 2 赢普通一轮，加 10 分。赢最后一轮加 6 分，若用 2 赢最后一轮，末轮奖励共 26 分。</p>
+    <p>本展采用双人单手简化规则，省去换手牌、申报同点牌组和连续末轮加奖。九轮出完，总分高的一方获胜。牌面取自 1616 年奥格斯堡藏品的数字图像。</p>
+    <a href="https://www.pagat.com/trappola/" target="_blank" rel="noopener">牌戏规则与历史</a>　<a href="https://www.metmuseum.org/art/collection/search/922591" target="_blank" rel="noopener">大都会艺术博物馆藏品页</a>
+    </details>`;
+  const get=selector=>parent.querySelector(selector);
+  const lessonBox=get('.trappola-lesson'),board=get('.trappola-board'),hand=get('.trappola-hand');
+  const handLabel=get('.trappola-hand-label'),tally=get('.trappola-tally'),status=get('.game-status');
+  let step=0,lessonDone=false,state=null;
+  const mode=gameButton('跳过练习，直接对局',()=>state?practice(0,true):start(true));
+  const restart=gameButton('重新发牌',()=>start(true));
+  get('.trappola-tools').append(mode,restart);
+  const next=gameButton('下一步',()=>step+1<lessons.length?practice(step+1,true):start(true),'gold');
+  get('.trappola-actions').append(next,gameButton('返回银鎏金纸牌',onBack));
+
+  function boardCard(label,card){
+    const slot=document.createElement('div'),title=document.createElement('span');
+    title.className='game-label';title.textContent=label;slot.append(title,cardTile(card));
+    board.append(slot);
+  }
+
+  function showLesson(){
+    const lesson=lessons[step],title=document.createElement('strong'),prompt=document.createElement('p');
+    title.textContent=`练习 ${step+1} / ${lessons.length}　${lesson.title}`;prompt.textContent=lesson.text;
+    lessonBox.replaceChildren(title,prompt);board.replaceChildren();hand.replaceChildren();
+    tally.textContent='';handLabel.hidden=lessonDone;hand.hidden=lessonDone;
+    if(lesson.lead)boardCard('电脑先出',lesson.lead);
+    if(lessonDone){
+      boardCard('你打出',lesson.hand.find(card=>card.id===lesson.answer));
+      if(lesson.reply)boardCard('电脑跟出',lesson.reply);
+    }else for(const card of lesson.hand)hand.append(cardTile(card,()=>{
+      if(card.id!==lesson.answer){
+        status.textContent=lesson.lead&&card.suit!==lesson.lead.suit&&lesson.hand.some(card=>card.suit===lesson.lead.suit)
+          ?'手里还有剑，要跟同花色。':`再看一眼提示。${step===0?'找一张比剑 8 大的剑牌。':'找一张牌分为 0 的牌。'}`;
+        return;
+      }
+      lessonDone=true;showLesson();status.textContent=lesson.feedback;next.focus({preventScroll:true});
+    }));
+    next.hidden=!lessonDone;next.textContent=step+1===lessons.length?'开始双人对局':'下一步练习';
+  }
+
+  function practice(index,focus=false){
+    state=null;step=index;lessonDone=false;lessonBox.hidden=false;restart.hidden=true;
+    mode.textContent='跳过练习，直接对局';status.textContent='';showLesson();
+    if(focus)hand.querySelector('button')?.focus({preventScroll:true});
+  }
+
+  function render(){
+    board.replaceChildren();hand.replaceChildren();
+    tally.textContent=`已完成 ${state.completed} / ${tricksPerHand} 轮　你 ${state.scores[0]} 分　电脑 ${state.scores[1]} 分`;
+    if(state.lead)boardCard('电脑本轮先出',state.lead.card);
+    if(state.last){
+      for(const {who,card} of state.last.cards)boardCard(who?'电脑上一轮':'你上一轮',card);
+    }
+    if(!board.childElementCount){
+      const tip=document.createElement('p');tip.textContent='你先出，任选一张手牌。';board.append(tip);
+    }
+    handLabel.hidden=hand.hidden=state.ended;
+    handLabel.textContent=state.lead?`你的手牌　首出花色为${silverSuits[state.lead.card.suit]}`:'你的手牌　你先出';
+    const legal=legalTrappolaCards(state.hands[0],state.lead?.card);
+    for(const card of state.hands[0])hand.append(cardTile(card,()=>turn(card.id),legal.includes(card)));
+  }
+
+  function start(focus){
+    state=startTrappola();lessonBox.hidden=true;next.hidden=true;
+    mode.textContent='重看三步练习';restart.hidden=false;
+    status.textContent='';render();
+    if(focus)hand.querySelector('button')?.focus({preventScroll:true});
+  }
+
+  function computerMove(){playTrappolaCard(state,computerCard(state).id);}
+
+  function turn(id){
+    if(!playTrappolaCard(state,id)){
+      if(state.lead)status.textContent=`手里还有${silverSuits[state.lead.card.suit]}牌，请先跟同花色。`;
+      return;
+    }
+    if(state.lead)computerMove();
+    const {winner,winningCard,cardPoints,bonus,total}=state.last;
+    const detail=`${winner?'电脑':'你'}用${name(winningCard)}赢下这一轮，得 ${total} 分${bonus?`（牌分 ${cardPoints}，奖励 ${bonus}）`:''}。`;
+    if(state.ended){
+      const [player,computer]=state.scores;
+      status.textContent=`${detail} ${player===computer?'本手打平。':player>computer?'你赢了这一手。':'电脑赢了这一手。'}`;
+      render();onComplete();restart.focus({preventScroll:true});return;
+    }
+    if(state.turn===1)computerMove();
+    status.textContent=detail;render();
+    hand.querySelector('button:not([aria-disabled])')?.focus({preventScroll:true});
+  }
+
+  practice(0);
+}
+
+return {startTrappola,legalTrappolaCards,scoreTrappolaTrick,playTrappolaCard,trappolaGame};
+})();
+const {trappolaGame}=Trappola;
 const {rooms,outfits,exhibits,metLink,periodRoom,routeNotes,characters,closingText,seatConversations,exhibitPreview,loadExhibitImage}=Exhibition;
 const {memoryGame,cassinoGame}=Games;
 const {inspectDeck,mountImageInspector}=Inspect;
@@ -809,7 +1044,7 @@ async function setupWorld(){
     // Let the entry button and loading panel paint before initializing WebGL.
     await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
     if(!loadingWorld)return;
-    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=f0ff2d60e317');
+    const {createMuseum,outfitPreviews,mountObjectPreview,mountDeckGrip}=await import('./world.js?v=5458461c85cc');
     if(!loadingWorld)return;
     const destination=tour.room,visited=tour.visited;
     world=createMuseum($('#scene'),update,activate,()=>announce('自由环视已开启，光标靠画面左右边缘可继续转头'),{touch:touchTour,onContextLost:()=>floorTour()});
@@ -938,6 +1173,7 @@ function art(id,back){
   const pickUp=id===6||id===9?()=>deck(id,()=>art(id,back)):()=>held(item,()=>art(id,back));
   actions.append(button(id===6||id===9?'拿起整副牌':'拿起观摩',pickUp,'gold'));
   if(id===6)actions.append(button('玩花色配对',memory));
+  if(id===9)actions.append(button('体验 Trappola',()=>trappola(()=>art(id,back)),'gold'));
   if(Object.prototype.hasOwnProperty.call(seatConversations,id))actions.append(button(id===3?'在复制长椅上坐下':'在复制椅上坐下',()=>seat(id),'gold'));
   if(id===4)actions.append(button(tour.tableOpen?'合上复制桌的桌面':'翻开复制桌的桌面',flipTable,'gold'));
   if(id===19)actions.append(button('体验 Cassino',cassino,'gold'));
@@ -1007,12 +1243,21 @@ function timeline(start=6){
 }
 function memory(){show('第二单元 · 复制牌体验','翻牌辨花色','memory');memoryGame(body,()=>played.add('memory'));}
 function cassino(){show('尾厅 · 单人牌桌','来一局 Cassino','cassino');cassinoGame(body,()=>played.add('cassino'));}
+function trappola(back){
+  show('第二单元 · 银鎏金纸牌','来一手 Trappola','trappola');
+  trappolaGame(body,()=>played.add('trappola'),back);
+}
 function deck(id=6,back=close){
   const item=exhibits[id-1];examined.add(id);
   show('第二单元 · 手持纸牌',item.name,'deck');
   inspectDeck(body,id===9);
   previewGrip?.(body.querySelector('.deck-mat'),outfits[role]);
   const actions=document.createElement('div');actions.className='panel-actions deck-exit';
+  if(id===9){
+    const practice=button('体验 Trappola',()=>trappola(()=>deck(id,back)),'gold');
+    body.insertBefore(practice,body.firstChild);
+    practice.classList.add('trappola-entry');
+  }
   actions.append(button('查看藏品信息',()=>art(id)),button('放回纸牌',back,'gold'));body.append(actions);
 }
 function seat(id){
@@ -1072,7 +1317,7 @@ function character(id){
 }
 function summary(){
   show('尾厅 · 一局结束之后','你的参观记录','summary');
-  body.innerHTML=`<p class="lead">你走过 ${entered?tour.visited.size:0} / 6 个展区，看过 ${examined.size} / 20 件（套）展品，遇见 ${metPeople.size} 位展场人物，完成 ${played.size} / 2 项纸牌体验。</p><p>${rooms[5].intro}</p><div class="panel-actions"></div>`;
+  body.innerHTML=`<p class="lead">你走过 ${entered?tour.visited.size:0} / 6 个展区，看过 ${examined.size} / 20 件（套）展品，遇见 ${metPeople.size} 位展场人物，完成 ${played.size} / 3 项纸牌体验。</p><p>${rooms[5].intro}</p><div class="panel-actions"></div>`;
   body.querySelector('.panel-actions').append(button('打开参观路线',guide),button('玩花色配对',memory),button('打一局 Cassino',cassino,'gold'));
 }
 function help(){
